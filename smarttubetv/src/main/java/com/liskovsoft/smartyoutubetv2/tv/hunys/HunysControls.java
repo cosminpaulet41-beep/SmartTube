@@ -32,6 +32,9 @@ public final class HunysControls {
     private static final int DARK = 0xFF111111;
     private static final int GLASS = 0x1FFFFFFF;
     private static final int PILL_GLASS = 0x29FFFFFF;
+    // Butoanele din player cu 25% mai mari (varianta B) / player buttons 25% bigger (variant B)
+    private static final float SCALE = 1.25f;
+    private static final float LABEL_SP = 12 * SCALE;
 
     private HunysControls() {
     }
@@ -52,6 +55,7 @@ public final class HunysControls {
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         label.setVisibility(View.GONE);
         label.setText(null);
+        label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, LABEL_SP);
         setLabelMargin(label, dp(context, 6));
 
         if (id == R.id.action_hunys_spacer) {
@@ -106,7 +110,7 @@ public final class HunysControls {
             setHeight(button, dp(context, 30));
             button.setMinimumWidth(0);
             button.setPadding(dp(context, 13), 0, dp(context, 13), 0);
-            button.setBackground(HunysUi.glassPill(context, 15, PILL_GLASS));
+            button.setBackground(HunysUi.glassPill(context, 15 * SCALE, PILL_GLASS));
             icon.setVisibility(View.GONE);
             label.setVisibility(View.VISIBLE);
             label.setText(text);
@@ -256,6 +260,6 @@ public final class HunysControls {
     }
 
     private static int dp(Context context, float value) {
-        return HunysUi.dp(context, value);
+        return HunysUi.dp(context, value * SCALE);
     }
 }
