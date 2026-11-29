@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SmartTube Hunys: un reper (capitol) în rândul de deasupra barei / one chapter in the row above the bar -->
+<!-- SmartTube Hunys: un reper (capitol) în rândul de deasupra barei, scris mare (varianta C) / one chapter in the row above the bar, big text (variant C) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="174dp"
+    android:layout_width="210dp"
     android:layout_height="wrap_content"
     android:layout_marginEnd="10dp"
     android:orientation="vertical"
@@ -11,7 +11,7 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="88dp"
+        android:layout_height="106dp"
         android:duplicateParentState="true">
 
         <ImageView
@@ -34,7 +34,7 @@
             android:paddingBottom="1dp"
             android:background="@drawable/hunys_chapter_badge"
             android:textColor="#FFFFFFFF"
-            android:textSize="9sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:includeFontPadding="false" />
 
@@ -51,7 +51,7 @@
             android:background="@drawable/hunys_chapter_now"
             android:text="@string/hunys_now"
             android:textColor="#FFFFFFFF"
-            android:textSize="8.5sp"
+            android:textSize="10.5sp"
             android:textStyle="bold"
             android:includeFontPadding="false"
             android:visibility="gone" />
@@ -61,15 +61,15 @@
         android:id="@+id/hunys_chapter_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="8dp"
+        android:paddingStart="9dp"
+        android:paddingEnd="9dp"
+        android:paddingTop="7dp"
+        android:paddingBottom="9dp"
         android:duplicateParentState="true"
         android:minLines="3"
         android:maxLines="3"
         android:ellipsize="end"
         android:lineSpacingMultiplier="1.05"
-        android:textSize="10.5sp"
+        android:textSize="14sp"
         android:textStyle="bold" />
 </LinearLayout>
