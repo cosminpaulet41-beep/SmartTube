@@ -690,6 +690,7 @@ public final class HunysUi {
                 case "icon_queue": mapped = "hunys_ic_queue"; break;
                 case "icon_pin": mapped = "hunys_ic_pin"; break;
                 case "icon_blocked_channels": mapped = "hunys_ic_blocked"; break;
+                case "icon_podcasts": mapped = "hunys_ic_podcasts"; break;
             }
 
             if (mapped != null) {

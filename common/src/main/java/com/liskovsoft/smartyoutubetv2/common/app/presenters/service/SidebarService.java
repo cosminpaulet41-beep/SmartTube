@@ -7,6 +7,8 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.hunys.HunysData;
+import com.liskovsoft.smartyoutubetv2.common.hunys.HunysPodcasts;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -246,6 +248,9 @@ public class SidebarService implements ProfileChangeListener {
         mDefaultSections.put(R.string.header_gaming, MediaGroup.TYPE_GAMING);
         mDefaultSections.put(R.string.header_news, MediaGroup.TYPE_NEWS);
         mDefaultSections.put(R.string.header_music, MediaGroup.TYPE_MUSIC);
+        if (HunysData.isHunysBuild(mContext)) {
+            mDefaultSections.put(R.string.hunys_podcasts, HunysPodcasts.SECTION_ID); // Hunys mod
+        }
         mDefaultSections.put(R.string.header_channels, MediaGroup.TYPE_CHANNEL_UPLOADS);
         mDefaultSections.put(R.string.header_subscriptions, MediaGroup.TYPE_SUBSCRIPTIONS);
         mDefaultSections.put(R.string.header_history, MediaGroup.TYPE_HISTORY);
@@ -306,6 +311,61 @@ public class SidebarService implements ProfileChangeListener {
         enableSection(MediaGroup.TYPE_SETTINGS, true);
 
         cleanupPinnedItems();
+
+        addHunysPodcastsOnce();
+    }
+
+    /**
+     * Hunys mod: adaugă o singură dată Podcasturi în bară, după Muzică (și pentru cei care au deja bara salvată).<br/>
+     * Hunys mod: adds Podcasts to the sidebar once, after Music (also for those with a saved sidebar).
+     */
+    private void addHunysPodcastsOnce() {
+        if (!HunysData.isHunysBuild(mContext)) {
+            return;
+        }
+
+        HunysData data = HunysData.instance(mContext);
+
+        if (data.isPodcastsAdded()) {
+            return;
+        }
+
+        data.setPodcastsAdded();
+
+        if (Helpers.findFirst(mPinnedItems, item -> item != null && item.sectionId == HunysPodcasts.SECTION_ID) != null) {
+            return;
+        }
+
+        Video podcasts = new Video();
+        podcasts.sectionId = HunysPodcasts.SECTION_ID;
+
+        int index = -1;
+        for (int i = 0; i < mPinnedItems.size(); i++) {
+            Video item = mPinnedItems.get(i);
+            if (item != null && item.sectionId == MediaGroup.TYPE_MUSIC) {
+                index = i + 1;
+                break;
+            }
+        }
+
+        if (index == -1) {
+            // fără Muzică: înainte de Setări / no Music: before Settings
+            for (int i = 0; i < mPinnedItems.size(); i++) {
+                Video item = mPinnedItems.get(i);
+                if (item != null && item.sectionId == MediaGroup.TYPE_SETTINGS) {
+                    index = i;
+                    break;
+                }
+            }
+        }
+
+        if (index == -1 || index > mPinnedItems.size()) {
+            mPinnedItems.add(podcasts);
+        } else {
+            mPinnedItems.add(index, podcasts);
+        }
+
+        persistState();
     }
 
     private void transferOldPinnedItems() {

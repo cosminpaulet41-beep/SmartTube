@@ -31,6 +31,7 @@ public class HunysData {
     public static final int[] IDLE_DIM_MINUTES = {5, 10, 15, 30, 60, 120};
     private static final String K_LOUDNESS = "loudness";
     private static final String K_STABLE_VOLUME = "stable_volume";
+    private static final String K_PODCASTS_ADDED = "podcasts_added";
     private static final String K_PREVIEW_SECONDS = "preview_seconds";
     private static final String K_PREVIEW_MUTED = "preview_muted";
     private static final String K_LIGHT_MODE = "light_mode";
@@ -246,6 +247,16 @@ public class HunysData {
     public void setIdleDimLevel(int level) {
         mPrefs.edit().putInt(K_IDLE_DIM_LEVEL, Math.max(10, Math.min(100, level))).apply();
         notifyChanged();
+    }
+
+    // ---- Podcasturi adăugate o dată în bară / Podcasts added to the sidebar once
+
+    public boolean isPodcastsAdded() {
+        return mPrefs.getBoolean(K_PODCASTS_ADDED, false);
+    }
+
+    public void setPodcastsAdded() {
+        mPrefs.edit().putBoolean(K_PODCASTS_ADDED, true).apply();
     }
 
     // ---- Volum stabil / stable volume (0 oprit/off, 1 normal, 2 puternic/strong)
