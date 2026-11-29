@@ -53,8 +53,12 @@ public final class HunysUi {
     private static final int LIST_TOP_DP = 82;
     // Bara deschisă: cât e acum (172dp) sau mai îngustă, după cel mai lung cuvânt
     // Open sidebar: as now (172dp) or narrower, after the longest word
-    private static final int PANEL_MAX_DP = 172;
+    private static final int PANEL_MAX_DP = 186; // 204 - 8 - 10
     private static final int PANEL_MIN_DP = 152;
+    // Butonul selectat se mărește puțin (din stânga) și trebuie să încapă tot în bară (varianta A)
+    // The selected button grows a little (from the left) and must fit fully inside the sidebar (variant A)
+    public static final float HEADER_SCALE = 1.1f;
+    private static final int PILL_RADIUS_DP = 17; // complet rotund / fully round
     private static final int CONTENT_GAP_DP = 23;
     // Butoanele de sus (căutare, cont, lună): cercuri de ~35dp / top buttons (search, account, moon): ~35dp circles
     private static final float ORB_SCALE = 0.68f;
@@ -140,6 +144,10 @@ public final class HunysUi {
     /**
      * Pastilă colorată când elementul are focus / colored pill when the item is focused.
      */
+    public static Drawable sidebarPill(Context context) {
+        return focusPill(context, PILL_RADIUS_DP);
+    }
+
     public static Drawable focusPill(Context context, float radiusDp) {
         GradientDrawable focused = new GradientDrawable();
         focused.setColor(pill(context));
@@ -221,6 +229,9 @@ public final class HunysUi {
 
         grid.setPadding(dp(context, 8), dp(context, LIST_TOP_DP), dp(context, 8), dp(context, 14));
         grid.setVerticalSpacing(dp(context, 3));
+        // Butonul mărit nu mai e tăiat sus și în dreapta (bara îl taie doar la marginea ei rotunjită)
+        // The enlarged button is no longer cut on top and right (the sidebar only clips at its rounded edge)
+        grid.setClipToPadding(false);
 
         if (Build.VERSION.SDK_INT >= 21) {
             grid.setClipToOutline(true);
@@ -252,6 +263,19 @@ public final class HunysUi {
     }
 
     /**
+     * Lățimea pastilei (nemărită) astfel încât, mărită, să se termine la 6dp de marginea barei.<br/>
+     * The (unscaled) pill width so that, when scaled, it ends 6dp before the sidebar edge.
+     */
+    private static int openItemWidth(Context context) {
+        int panel = sPanelWidthPx > 0 ? sPanelWidthPx : dp(context, PANEL_MAX_DP);
+        return Math.round((panel - dp(context, 14)) / HEADER_SCALE);
+    }
+
+    private static int labelMaxPx(Context context, int panelPx) {
+        return Math.round((panelPx - dp(context, 14)) / HEADER_SCALE) - dp(context, 50);
+    }
+
+    /**
      * Lățimea barei deschise după cel mai lung nume de secțiune (în limba aplicației).<br/>
      * The open sidebar width after the longest section name (in the app language).
      * @return true dacă s-a schimbat / true if it changed
@@ -272,11 +296,11 @@ public final class HunysUi {
                 maxText = Math.max(maxText, paint.measureText(label.toString()));
             }
         }
-        maxText = Math.min(maxText, dp(context, 120)); // ca maxWidth din layout / like maxWidth in the layout
+        maxText = Math.min(maxText, labelMaxPx(context, dp(context, PANEL_MAX_DP)));
 
-        // spațiu bară 8 + element 11 + iconiță 18 + 11 + text + 10 + 8 + puțin aer
-        // panel 8 + item 11 + icon 18 + 11 + text + 10 + 8 + a bit of air
-        int width = Math.round(maxText) + dp(context, 72);
+        // 8 (margine) + (11 + iconiță 18 + 11 + text + 10) × 1,1 (mărirea la focus) + 6 aer
+        // 8 (edge) + (11 + icon 18 + 11 + text + 10) × 1.1 (focus zoom) + 6 air
+        int width = Math.round((maxText + dp(context, 50)) * HEADER_SCALE) + dp(context, 14);
         width = Math.max(dp(context, PANEL_MIN_DP), Math.min(dp(context, PANEL_MAX_DP), width));
 
         if (width == sPanelWidthPx) {
@@ -305,6 +329,8 @@ public final class HunysUi {
         BrowseSupportFragment.sHunysRailContentMargin = dp(context, 30);
         HeadersSupportFragment.sHunysKeepChildrenVisible = true;
         HeadersSupportFragment.sHunysFixedList = true;
+        // Căutarea, contul și luna rămân mereu sus (varianta 3) / search, account and moon always stay on top (variant 3)
+        BrowseSupportFragment.sHunysTitleAlways = true;
         BrowseSupportFragment.sHunysHeadersListener = RAIL_LISTENER;
     }
 
@@ -400,7 +426,7 @@ public final class HunysUi {
             int bottom = item.getPaddingBottom();
 
             if ("open".equals(state)) {
-                item.setBackground(focusPill(context, 11));
+                item.setBackground(focusPill(context, PILL_RADIUS_DP));
             } else if ("rail_on".equals(state)) {
                 GradientDrawable circle = new GradientDrawable();
                 circle.setShape(GradientDrawable.OVAL);
@@ -463,6 +489,18 @@ public final class HunysUi {
         layoutTitleOrbs(title, sRail, false);
     }
 
+    /**
+     * Banda închisă de sus, care începe după bara strânsă / the dark top band, starting after the collapsed rail
+     */
+    private static Drawable titleBand(View title) {
+        Context context = title.getContext();
+        int color = blend(panel(context), Color.BLACK, 0.35f) & 0x00FFFFFF; // puțin mai închis decât panourile / a bit darker than panels
+        GradientDrawable band = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {color | 0xF2000000, color | 0xD9000000, color});
+        int left = BrowseSupportFragment.sHunysRailWidth > 0 ? BrowseSupportFragment.sHunysRailWidth : dp(context, 62);
+        return new android.graphics.drawable.InsetDrawable(band, left, 0, 0, 0);
+    }
+
     private static void layoutTitleOrbs(View title, boolean rail, boolean animate) {
         layoutTitleOrbs(title, rail, animate, 0);
     }
@@ -488,9 +526,14 @@ public final class HunysUi {
         }
 
         // Ecranele fără bară laterală: butoanele stau ca lângă bara strânsă / screens without a sidebar: buttons sit as next to the rail
-        if (!rail && title.getRootView().findViewById(R.id.browse_headers) == null) {
+        boolean hasSidebar = title.getRootView().findViewById(R.id.browse_headers) != null;
+        if (!rail && !hasSidebar) {
             rail = true;
         }
+
+        // Bara strânsă: o bandă închisă în spatele butoanelor, ca clipurile să treacă pe sub ele
+        // Collapsed rail: a dark band behind the buttons, so videos pass underneath
+        title.setBackground(rail && hasSidebar ? titleBand(title) : null);
 
         Context context = title.getContext();
         container.setPivotX(0);
@@ -525,8 +568,9 @@ public final class HunysUi {
 
         label.setVisibility(rail ? View.GONE : View.VISIBLE);
         // Deschisă: pastila pe toată lățimea barei / open: the pill spans the sidebar width
-        item.setMinimumWidth(rail ? dp(context, RAIL_PANEL_DP - 14)
-                : (sPanelWidthPx > 0 ? sPanelWidthPx - dp(context, 16) : dp(context, PANEL_MAX_DP - 16)));
+        item.setMinimumWidth(rail ? dp(context, RAIL_PANEL_DP - 14) : openItemWidth(context));
+        // scrisul nu poate împinge pastila afară din bară / the label can't push the pill out of the sidebar
+        label.setMaxWidth(openItemWidth(context) - dp(context, 50));
         item.setPadding(dp(context, rail ? 8 : 11), item.getPaddingTop(), dp(context, rail ? 8 : 10), item.getPaddingBottom());
     }
 

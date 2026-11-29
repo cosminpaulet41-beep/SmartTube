@@ -54,7 +54,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
             // Hunys mod: pastilă la focus, iconițe rotunjite / pill on focus, rounded icons
             mUnselectedAlpha = Math.max(mUnselectedAlpha, 0.85f);
             view = inflater.inflate(R.layout.hunys_header_item, viewGroup, false);
-            view.setBackground(HunysUi.focusPill(viewGroup.getContext(), 11));
+            view.setBackground(HunysUi.sidebarPill(viewGroup.getContext()));
             // pastila pe toată lățimea barei (layout match_parent) / full-width pill (layout match_parent)
             TextView label = view.findViewById(R.id.header_label);
             if (label != null) {

@@ -311,6 +311,12 @@ public class BrowseSupportFragment extends BaseSupportFragment {
          * @param show Boolean indicating whether or not to show the title view.
          */
         void showTitleView(boolean show);
+
+        /**
+         * SmartTube Hunys mod: titlul rămâne mereu, în afară de cazul în care rândul ales ocupă tot ecranul.<br/>
+         * SmartTube Hunys mod: the title always stays, unless the selected row fills the screen.
+         */
+        void hunysForceHideTitle(boolean hide);
     }
 
     /**
@@ -319,6 +325,13 @@ public class BrowseSupportFragment extends BaseSupportFragment {
      */
     private final class FragmentHostImpl implements FragmentHost {
         boolean mShowTitleView = true;
+        boolean mHunysForceHide;
+
+        @Override
+        public void hunysForceHideTitle(boolean hide) {
+            mHunysForceHide = hide;
+            showTitleView(!hide);
+        }
 
         FragmentHostImpl() {
         }
@@ -350,6 +363,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
         @Override
         public void showTitleView(boolean show) {
+            // Hunys: căutarea, contul și luna rămân mereu sus / search, account and moon always stay on top
+            if (sHunysTitleAlways) {
+                show = !mHunysForceHide;
+            }
+
             mShowTitleView = show;
 
             // If fragment host is not the currently active fragment (in BrowseSupportFragment), then
@@ -1386,6 +1404,9 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             } else {
                 showTitle(false);
             }
+        } else if (sHunysTitleAlways) {
+            // Hunys: bara deschisă arată mereu căutarea, contul și luna / the open sidebar always shows search, account and moon
+            showTitle(TitleViewAdapter.FULL_VIEW_VISIBLE);
         } else {
             // when HeaderFragment is showing,  showBranding and showSearch are slightly different
             boolean showBranding;
@@ -1459,6 +1480,9 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     }
 
     public static HunysHeadersListener sHunysHeadersListener;
+
+    /** Hunys: titlul (căutare, cont, lună) rămâne mereu vizibil / the title (search, account, moon) always stays visible */
+    public static boolean sHunysTitleAlways = false;
 
     /** Marginea rândurilor când bara e deschisă (px, 0 = implicit) / rows margin when the sidebar is open (px, 0 = default) */
     public static int sHunysExpandedContentMargin = 0;
