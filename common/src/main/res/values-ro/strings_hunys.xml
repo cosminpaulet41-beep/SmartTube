@@ -22,6 +22,8 @@
     <string name="hunys_restart_needed">Repornește aplicația ca să vezi schimbarea</string>
     <string name="hunys_stable_volume">Volum stabil</string>
     <string name="hunys_podcasts">Podcasturi</string>
+    <string name="hunys_connect_phone">Conectează telefonul (cod TV)</string>
+    <string name="hunys_tv_code_steps">Pe telefon: deschide YouTube → poza de profil → Setări → Vizionează pe televizor → Introdu codul TV, apoi scrie codul de mai sus.\nTelefonul și proiectorul au nevoie de internet (merge și pe hotspot).\nDacă telefonul nu acceptă codul, încearcă tastatura Gboard.</string>
     <string name="hunys_stable_volume_normal">Normal</string>
     <string name="hunys_stable_volume_strong">Puternic</string>
     <string name="hunys_preview">Previzualizare pe Acasă</string>

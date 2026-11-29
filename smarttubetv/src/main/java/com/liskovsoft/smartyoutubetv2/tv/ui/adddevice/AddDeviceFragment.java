@@ -10,6 +10,7 @@ import androidx.leanback.widget.GuidedAction;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AddDevicePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AddDeviceView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.hunys.HunysUi;
 
 import java.util.List;
 
@@ -44,7 +45,16 @@ public class AddDeviceFragment extends GuidedStepSupportFragment implements AddD
     }
 
     private void setTitle(String userCode) {
-        getGuidanceStylist().getTitleView().setText(userCode);
+        TextView title = getGuidanceStylist().getTitleView();
+        title.setText(userCode);
+
+        if (HunysUi.isHunys(getContext()) && userCode != null && userCode.replace(" ", "").matches("\\d{12}")) {
+            // Hunys mod: codul de 12 cifre mare și albastru, ca la YouTube / the 12-digit code big and blue, like YouTube
+            title.setTextColor(HunysUi.accent(getContext()));
+            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 38);
+            title.setLetterSpacing(0.06f);
+            title.setMaxLines(2);
+        }
     }
 
     @Override
@@ -56,7 +66,8 @@ public class AddDeviceFragment extends GuidedStepSupportFragment implements AddD
     @NonNull
     public GuidanceStylist.Guidance onCreateGuidance(@NonNull Bundle savedInstanceState) {
         String title = getString(R.string.signin_view_title);
-        String description = getString(R.string.add_device_view_description);
+        // Hunys mod: pașii pentru telefon în română / engleză / phone steps in Romanian / English
+        String description = getString(HunysUi.isHunys(getContext()) ? R.string.hunys_tv_code_steps : R.string.add_device_view_description);
         return new GuidanceStylist.Guidance(title, description, "", null);
     }
 

@@ -22,6 +22,8 @@
     <string name="hunys_restart_needed">Restart the app to see the change</string>
     <string name="hunys_stable_volume">Stable volume</string>
     <string name="hunys_podcasts">Podcasts</string>
+    <string name="hunys_connect_phone">Connect phone (TV code)</string>
+    <string name="hunys_tv_code_steps">On your phone: open YouTube → profile picture → Settings → Watch on TV → Enter TV code, then type the code above.\nThe phone and the projector both need internet (a hotspot works too).\nIf the phone won\'t accept the code, try the Gboard keyboard.</string>
     <string name="hunys_stable_volume_normal">Normal</string>
     <string name="hunys_stable_volume_strong">Strong</string>
     <string name="hunys_preview">Home preview</string>

@@ -99,28 +99,34 @@ public class RemoteControlSettingsPresenter extends BasePresenter<Void> {
 
     private void appendAddDeviceButton(AppDialogPresenter settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(
-                getContext().getString(R.string.dialog_add_device), option -> {
-                    mRemoteControlData.enableDeviceLink(true);
-                    Utils.updateRemoteControlService(getContext());
+                getContext().getString(R.string.dialog_add_device), option -> startAddDevice(getContext())));
+    }
 
-                    // Background playback on Android 10 and above
-                    // Shows overlay dialog if needed (alive activity required)
-                    if (!PermissionHelpers.hasOverlayPermissions(getContext())) {
-                        AppDialogUtil.showConfirmationDialog(
-                                getContext(), getContext().getString(R.string.remote_control_permission), () -> {
-                                    PermissionHelpers.verifyOverlayPermissions(getContext());
-                                    // Service that prevents the app from destroying
-                                    if (getContext() instanceof MotherActivity) {
-                                        ((MotherActivity) getContext()).addOnResult(
-                                                (request, response, data) -> AddDevicePresenter.instance(getContext()).start()
-                                        );
-                                    }
-                                }, () -> AddDevicePresenter.instance(getContext()).start()
-                        );
-                    } else {
-                        AddDevicePresenter.instance(getContext()).start();
-                    }
-                }));
+    /**
+     * Pornește legarea telefonului (codul TV). Folosit și de Setări Hunys.<br/>
+     * Starts linking the phone (the TV code). Also used by Hunys settings.
+     */
+    public static void startAddDevice(Context context) {
+        RemoteControlData.instance(context).enableDeviceLink(true);
+        Utils.updateRemoteControlService(context);
+
+        // Background playback on Android 10 and above
+        // Shows overlay dialog if needed (alive activity required)
+        if (!PermissionHelpers.hasOverlayPermissions(context)) {
+            AppDialogUtil.showConfirmationDialog(
+                    context, context.getString(R.string.remote_control_permission), () -> {
+                        PermissionHelpers.verifyOverlayPermissions(context);
+                        // Service that prevents the app from destroying
+                        if (context instanceof MotherActivity) {
+                            ((MotherActivity) context).addOnResult(
+                                    (request, response, data) -> AddDevicePresenter.instance(context).start()
+                            );
+                        }
+                    }, () -> AddDevicePresenter.instance(context).start()
+            );
+        } else {
+            AddDevicePresenter.instance(context).start();
+        }
     }
 
     private void appendRemoveAllDevicesButton(AppDialogPresenter settingsPresenter) {

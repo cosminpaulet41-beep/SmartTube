@@ -45,6 +45,7 @@ public class HunysSettingsPresenter extends BasePresenter<Void> {
         appendDimmingButton(settingsPresenter);
         appendStableVolumeCategory(settingsPresenter);
         appendDataCounterButton(settingsPresenter);
+        appendConnectPhoneButton(settingsPresenter);
         appendStartQualityCategory(settingsPresenter);
         appendAutoplaySwitch(settingsPresenter);
         appendPreviewCategory(settingsPresenter);
@@ -206,6 +207,15 @@ public class HunysSettingsPresenter extends BasePresenter<Void> {
      * Calitatea cu care pornește fiecare clip după deschiderea aplicației (implicit 720p).<br/>
      * The quality every video starts with after opening the app (default 720p).
      */
+    private void appendConnectPhoneButton(AppDialogPresenter settingsPresenter) {
+        // Conectează telefonul prin codul TV, ca la aplicația YouTube
+        // Connect the phone with the TV code, like the YouTube app
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.hunys_connect_phone), option -> {
+            AppDialogPresenter.instance(getContext()).closeDialog();
+            RemoteControlSettingsPresenter.startAddDevice(getContext());
+        }));
+    }
+
     private void appendStartQualityCategory(AppDialogPresenter settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
         int current = mData.getStartQuality();
