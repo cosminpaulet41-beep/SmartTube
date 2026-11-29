@@ -65,6 +65,9 @@ public final class HunysUi {
     private static final int ORBS_LEFT_OPEN_DP = 23;
     private static final int ORBS_LEFT_RAIL_DP = 60;
     private static final int ORB_GAP_DP = 8;
+    // Butoanele de sus, la jumătate între marginea de sus a barei (10dp) și Home (10 + LIST_TOP_DP)
+    // Top buttons, halfway between the sidebar top edge (10dp) and Home (10 + LIST_TOP_DP)
+    private static final float ORBS_CENTER_Y_DP = (10 + 10 + LIST_TOP_DP) / 2f;
     private static int sPanelWidthPx;
     private static final BrowseSupportFragment.HunysHeadersListener RAIL_LISTENER =
             (headersView, shown) -> setSidebarRail(headersView, !shown);
@@ -543,10 +546,24 @@ public final class HunysUi {
 
         float target = dp(context, rail ? ORBS_LEFT_RAIL_DP : ORBS_LEFT_OPEN_DP) - container.getLeft();
 
+        // Pe înălțime: la jumătate între marginea de sus a barei și Home (doar unde există bara)
+        // Vertically: halfway between the sidebar top edge and Home (only where the sidebar exists)
+        float targetY = 0;
+        if (hasSidebar) {
+            int top = 0;
+            for (View v = container; v != null && v != title; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
+                top += v.getTop();
+            }
+            targetY = dp(context, ORBS_CENTER_Y_DP) - (top + container.getHeight() / 2f);
+            // banda închisă trebuie să ajungă sub butoane / the dark band must reach below the buttons
+            title.setMinimumHeight(dp(context, 10 + LIST_TOP_DP));
+        }
+
         if (animate) {
-            container.animate().translationX(target).setDuration(180).start();
+            container.animate().translationX(target).translationY(targetY).setDuration(180).start();
         } else {
             container.setTranslationX(target);
+            container.setTranslationY(targetY);
         }
     }
 

@@ -32,8 +32,9 @@ public final class HunysControls {
     private static final int DARK = 0xFF111111;
     private static final int GLASS = 0x1FFFFFFF;
     private static final int PILL_GLASS = 0x29FFFFFF;
-    // Butoanele din player cu 25% mai mari (varianta B) / player buttons 25% bigger (variant B)
-    private static final float SCALE = 1.25f;
+    // Butoanele din player cu 15% mai mari (varianta A, ca like-ul să nu ajungă lângă ⏭)
+    // Player buttons 15% bigger (variant A, so like doesn't end up next to the next button)
+    private static final float SCALE = 1.15f;
     private static final float LABEL_SP = 12 * SCALE;
 
     private HunysControls() {
