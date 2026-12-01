@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.mobile.widget;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.widget.FrameLayout;
 
 import com.liskovsoft.smartyoutubetv2.mobile.R;
@@ -15,6 +17,17 @@ import com.liskovsoft.smartyoutubetv2.mobile.R;
 public class RatioFrameLayout extends FrameLayout {
     private float mRatio = 9f / 16f;
     private boolean mEnabled = true;
+    private SwipeListener mSwipeListener;
+    private float mDownX;
+    private float mDownY;
+    private boolean mSwiping;
+
+    /**
+     * Glisare în sus sau în jos oriunde pe cadru (și peste butoane) / swipe up or down anywhere on the frame (also over buttons)
+     */
+    public interface SwipeListener {
+        void onVerticalSwipe(boolean up, float startYFraction);
+    }
 
     public RatioFrameLayout(Context context) {
         super(context);
@@ -38,6 +51,58 @@ public class RatioFrameLayout extends FrameLayout {
         TypedArray array = context.obtainStyledAttributes(attrs, R.styleable.RatioFrameLayout);
         mRatio = array.getFloat(R.styleable.RatioFrameLayout_hmRatio, mRatio);
         array.recycle();
+    }
+
+    public void setSwipeListener(SwipeListener listener) {
+        mSwipeListener = listener;
+    }
+
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent event) {
+        if (mSwipeListener == null) {
+            return super.onInterceptTouchEvent(event);
+        }
+
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                mDownX = event.getX();
+                mDownY = event.getY();
+                mSwiping = false;
+                break;
+            case MotionEvent.ACTION_MOVE:
+                float dx = event.getX() - mDownX;
+                float dy = event.getY() - mDownY;
+                int slop = ViewConfiguration.get(getContext()).getScaledTouchSlop() * 2;
+                if (!mSwiping && Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx) * 1.5f) {
+                    mSwiping = true;
+                    return true;
+                }
+                break;
+        }
+
+        return super.onInterceptTouchEvent(event);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (!mSwiping || mSwipeListener == null) {
+            return super.onTouchEvent(event);
+        }
+
+        int action = event.getActionMasked();
+
+        if (action == MotionEvent.ACTION_UP) {
+            mSwiping = false;
+            float dy = event.getY() - mDownY;
+            float min = 40 * getResources().getDisplayMetrics().density;
+            if (Math.abs(dy) > min) {
+                mSwipeListener.onVerticalSwipe(dy < 0, getHeight() > 0 ? mDownY / getHeight() : 0.5f);
+            }
+        } else if (action == MotionEvent.ACTION_CANCEL) {
+            mSwiping = false;
+        }
+
+        return true;
     }
 
     public void setRatio(float ratio) {

@@ -488,23 +488,15 @@ public class PlayerActivity extends BaseActivity implements PlaybackView, FeedAd
                 return true;
             }
 
-            @Override
-            public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
-                if (e1 == null || e2 == null || Math.abs(velocityY) < FLING_MIN_VELOCITY || Math.abs(velocityY) < Math.abs(velocityX) * 1.5f) {
-                    return false;
-                }
+        });
 
-                if (velocityY < 0 && !mFullscreen) {
-                    setFullscreenByUser(true); // în sus: tot ecranul / up: full screen
-                    return true;
-                }
-
-                if (velocityY > 0 && mFullscreen) {
-                    setFullscreenByUser(false); // în jos: înapoi sus / down: back to the top player
-                    return true;
-                }
-
-                return false;
+        // În sus: tot ecranul; în jos: înapoi sus (oriunde pe clip, și peste butoane)
+        // Up: full screen; down: back to the top player (anywhere on the video, also over buttons)
+        mVideoFrame.setSwipeListener((up, startYFraction) -> {
+            if (up && !mFullscreen) {
+                setFullscreenByUser(true);
+            } else if (!up && mFullscreen) {
+                setFullscreenByUser(false);
             }
         });
 

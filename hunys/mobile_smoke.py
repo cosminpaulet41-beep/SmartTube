@@ -89,21 +89,26 @@ if video:
     adb("shell", "input", "tap", str(x), str(y))
     wait(0.6)
     shot("double-tap")
-    wait(2)
+    wait(4)
     # glisare în sus pe clip: tot ecranul / swipe up on the video: full screen
     cx = (video[0] + video[2]) // 2
-    adb("shell", "input", "swipe", str(cx), str(video[3] - 20), str(cx), str(video[1] + 10), "120")
+    cy = (video[1] + video[3]) // 2
+    adb("shell", "input", "swipe", str(cx), str(cy + 60), str(cx), str(cy - 200), "150")
     wait(4)
     shot("fullscreen")
-    adb("shell", "input", "keyevent", "4")
+    # glisare în jos: înapoi / swipe down: back
+    adb("shell", "input", "swipe", "1170", "300", "1170", "800", "150")
     wait(4)
-    shot("after-back")
+    shot("after-swipe-down")
 
-# scroll the info list
-adb("shell", "input", "swipe", "540", "1900", "540", "900", "300")
+# derulăm informațiile / scroll the info list
+adb("shell", "input", "swipe", "540", "1900", "540", "1000", "300")
 wait(3)
 shot("player-scrolled")
 
+xml = ui_dump()
+comments = find_bounds(xml, rid="hm_comments_box")
+pills = find_bounds(xml, rid="hm_actions")
 adb("shell", "input", "keyevent", "4")
 wait(4)
 shot("home-again")
@@ -120,8 +125,6 @@ if search:
     wait(15)
     shot("search-results")
     adb("shell", "input", "keyevent", "4")
-    wait(2)
-    adb("shell", "input", "keyevent", "4")
     wait(3)
 
 xml = ui_dump()
@@ -131,6 +134,25 @@ for label in ("You", "Tu"):
         tap_center(tab)
         wait(12)
         shot("tab-you")
+        break
+
+xml = ui_dump()
+open(os.path.join(OUT, "you.xml"), "w").write(xml)
+for label in ("Settings", "Setări"):
+    chip = find_bounds(xml, text=label)
+    if chip:
+        tap_center(chip)
+        wait(6)
+        shot("settings")
+        xml2 = ui_dump()
+        open(os.path.join(OUT, "settings.xml"), "w").write(xml2)
+        first = find_bounds(xml2, rid="hm_icon")
+        if first:
+            tap_center(first)
+            wait(4)
+            shot("settings-dialog")
+            adb("shell", "input", "keyevent", "4")
+            wait(2)
         break
 
 xml = ui_dump()
@@ -151,12 +173,22 @@ if account:
     adb("shell", "input", "keyevent", "4")
     wait(2)
 
+xml = ui_dump()
 moon = find_bounds(xml, rid="hm_moon")
 if moon:
     tap_center(moon)
     wait(3)
     shot("moon")
     adb("shell", "input", "keyevent", "4")
+    wait(2)
+
+# rotire: tableta / ecran lat / rotation: wide screen
+adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+adb("shell", "settings", "put", "system", "user_rotation", "1")
+wait(5)
+shot("landscape-home")
+adb("shell", "settings", "put", "system", "user_rotation", "0")
+wait(3)
 
 log = adb("logcat", "-d", "-v", "time", capture=True).decode("utf-8", "ignore")
 open(os.path.join(OUT, "logcat.txt"), "w").write(log)
