@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube Hunys Mobile — mod de / by Hunys with Claude AI (MIT) -->
+<resources>
+    <string name="hm_tab_home">Acasă</string>
+    <string name="hm_tab_shorts">Shorts</string>
+    <string name="hm_tab_subscriptions">Abonamente</string>
+    <string name="hm_tab_you">Tu</string>
+    <string name="hm_chip_all">Toate</string>
+    <string name="hm_search_hint">Caută pe YouTube</string>
+    <string name="hm_search">Caută</string>
+    <string name="hm_account">Cont</string>
+    <string name="hm_back">Înapoi</string>
+    <string name="hm_subscribe">Abonează-te</string>
+    <string name="hm_subscribed">Abonat</string>
+    <string name="hm_share">Distribuie</string>
+    <string name="hm_save">Salvează</string>
+    <string name="hm_comments">Comentarii</string>
+    <string name="hm_comments_hint">Atinge ca să citești comentariile</string>
+    <string name="hm_description">Descriere</string>
+    <string name="hm_fullscreen">Tot ecranul</string>
+    <string name="hm_loading">Se încarcă…</string>
+    <string name="hm_empty">Nimic aici încă</string>
+    <string name="hm_close">Închide</string>
+    <string name="hm_more">Mai mult</string>
+    <string name="hm_copy_link">Copiază linkul</string>
+    <string name="hm_link_copied">Link copiat</string>
+    <string name="hm_share_via">Distribuie prin</string>
+    <string name="hm_seek_seconds">%1$d s</string>
+    <string name="hm_chapters">Capitole</string>
+    <string name="hm_up_next">Urmează</string>
+    <string name="hm_sign_in_title">Conectează-ți contul</string>
+    <string name="hm_sign_in_steps">1. Deschide %1$s pe acest telefon sau pe alt dispozitiv\n2. Scrie codul de mai jos\n3. Alege contul Google și permite accesul</string>
+    <string name="hm_sign_in_open">Deschide pagina pe telefon</string>
+    <string name="hm_sign_in_copy">Copiază codul</string>
+    <string name="hm_sign_in_note">Nu ai nevoie de serviciile Google Play. Pagina completează singură codul.</string>
+    <string name="hm_code_copied">Cod copiat</string>
+    <string name="hm_add_device_title">Cod TV</string>
+    <string name="hm_add_device_steps">Scrie acest cod în aplicația YouTube de pe celălalt dispozitiv: Setări → Conectează cu codul TV.</string>
+    <string name="hm_chat_unavailable">Chatul live nu e încă disponibil pe telefon.</string>
+    <string name="hm_dim_auto">Întunecare automată noaptea</string>
+    <string name="hm_dim_off">Oprit</string>
+    <string name="hm_load_more">Arată mai mult</string>
+    <string name="hm_replies">Răspunsuri</string>
+</resources>

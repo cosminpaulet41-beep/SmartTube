@@ -46,6 +46,14 @@ public class CommentsController extends BasePlayerController {
         }
     }
 
+    /**
+     * Hunys mod: cheia comentariilor pentru căsuța de sub clip din aplicația de telefon.<br/>
+     * Hunys mod: the comments key for the box below the video in the phone app.
+     */
+    public String getCommentsKey() {
+        return mLiveChatKey == null ? mCommentsKey : null;
+    }
+
     private void openCommentsDialog() {
         fitVideoIntoDialog();
 

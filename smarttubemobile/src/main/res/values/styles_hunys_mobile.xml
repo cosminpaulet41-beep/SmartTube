@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube Hunys Mobile — teme / themes -->
+<resources>
+    <style name="HunysMobile.Theme" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/hm_background</item>
+        <item name="colorPrimaryDark">@color/hm_background</item>
+        <item name="colorAccent">@color/hm_accent</item>
+        <item name="android:windowBackground">@color/hm_background</item>
+        <item name="android:colorBackground">@color/hm_background</item>
+        <item name="android:statusBarColor">@color/hm_background</item>
+        <item name="android:navigationBarColor">@color/hm_background</item>
+        <item name="android:textColorPrimary">@color/hm_text</item>
+        <item name="android:textColorSecondary">@color/hm_text_secondary</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+    </style>
+
+    <style name="HunysMobile.Theme.Splash">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="HunysMobile.Theme.Player">
+        <item name="android:statusBarColor">@android:color/black</item>
+    </style>
+
+    <!-- Fereastră de jos, peste ecranul de dedesubt / bottom sheet window above the screen below -->
+    <style name="HunysMobile.Theme.Sheet">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>

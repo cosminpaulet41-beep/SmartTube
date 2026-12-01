@@ -465,6 +465,11 @@ public class ViewManager {
             return ((androidx.fragment.app.Fragment) view).getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED);
         }
 
+        // Hunys mod: în aplicația de telefon ecranele sunt activități / in the phone app the screens are activities
+        if (view instanceof androidx.lifecycle.LifecycleOwner && view instanceof android.app.Activity) {
+            return ((androidx.lifecycle.LifecycleOwner) view).getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED);
+        }
+
         return false;
     }
 

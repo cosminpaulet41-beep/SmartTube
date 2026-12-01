@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube Hunys Mobile — culori / colors -->
+<resources>
+    <color name="hm_background">#FF0B1220</color>
+    <color name="hm_surface">#FF141E33</color>
+    <color name="hm_surface_high">#FF1C2842</color>
+    <color name="hm_chip">#FF1E2A44</color>
+    <color name="hm_line">#1FFFFFFF</color>
+    <color name="hm_text">#FFFFFFFF</color>
+    <color name="hm_text_secondary">#FFA9B4C8</color>
+    <color name="hm_accent">#FF8FB4F5</color>
+    <color name="hm_accent_dark">#FF183D7A</color>
+    <color name="hm_ink">#FF0B1A33</color>
+    <color name="hm_scrim">#99000000</color>
+</resources>

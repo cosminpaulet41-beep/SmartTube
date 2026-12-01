@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/hm_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="10dp">
+
+        <ImageView
+            android:id="@+id/hm_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/hunys_ic_arrow_left"
+            android:contentDescription="@string/hm_back" />
+
+        <EditText
+            android:id="@+id/hm_search_box"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="40dp"
+            android:hint="@string/hm_search_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:textColor="@color/hm_text"
+            android:textColorHint="@color/hm_text_secondary"
+            android:textSize="16sp"
+            android:importantForAutofill="no" />
+
+        <ImageView
+            android:id="@+id/hm_clear"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="-44dp"
+            android:padding="11dp"
+            android:src="@drawable/hunys_ic_close"
+            android:contentDescription="@string/hm_close"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/hm_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/hm_tags"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/hm_background"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/hm_progress"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/hm_accent"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

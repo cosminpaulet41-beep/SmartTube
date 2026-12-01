@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Card Shorts vertical / vertical Shorts card -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="4dp">
+
+    <com.liskovsoft.smartyoutubetv2.mobile.widget.RatioFrameLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/hm_thumb_frame"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:hmRatio="1.7778">
+
+        <ImageView
+            android:id="@+id/hm_thumb"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:importantForAccessibility="no" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="110dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/hm_shade_bottom" />
+
+        <ImageView
+            android:id="@+id/hm_more"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="top|end"
+            android:padding="8dp"
+            android:src="@drawable/hunys_ic_more_vertical"
+            android:contentDescription="@string/hm_more" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <TextView
+                android:id="@+id/hm_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:textColor="@color/hm_text"
+                android:textSize="14sp"
+                android:fontFamily="@font/inter_semibold" />
+
+            <TextView
+                android:id="@+id/hm_meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textColor="#DDFFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </com.liskovsoft.smartyoutubetv2.mobile.widget.RatioFrameLayout>
+</FrameLayout>

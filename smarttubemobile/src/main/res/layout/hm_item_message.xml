@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:paddingStart="32dp"
+    android:paddingEnd="32dp"
+    android:paddingTop="72dp"
+    android:paddingBottom="48dp">
+
+    <TextView
+        android:id="@+id/hm_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="@color/hm_text"
+        android:textSize="16sp"
+        android:lineSpacingExtra="3dp" />
+
+    <TextView
+        android:id="@+id/hm_action"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginTop="20dp"
+        android:gravity="center"
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:textColor="@color/hm_ink"
+        android:textSize="14.5sp"
+        android:fontFamily="@font/inter_semibold" />
+</LinearLayout>

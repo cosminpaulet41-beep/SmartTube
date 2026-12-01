@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Playerul: clipul sus, informațiile și sugestiile dedesubt (pe tabletă, sugestiile în dreapta) -->
+<!-- The player: the video on top, info and suggestions below (on tablets, suggestions on the right) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/hm_player_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:background="@color/hm_background">
+
+    <LinearLayout
+        android:id="@+id/hm_main_column"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <com.liskovsoft.smartyoutubetv2.mobile.widget.RatioFrameLayout
+            android:id="@+id/hm_video_frame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/black"
+            app:hmRatio="0.5625">
+
+            <com.google.android.exoplayer2.ui.PlayerView
+                android:id="@+id/hm_player_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <View
+                android:id="@+id/hm_touch"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/hm_seek_feedback_left"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="36dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
+                android:fontFamily="@font/inter_semibold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/hm_seek_feedback_right"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="36dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
+                android:fontFamily="@font/inter_semibold"
+                android:visibility="gone" />
+
+            <FrameLayout
+                android:id="@+id/hm_controls"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#73000000"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/hm_controls_top"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:paddingTop="4dp">
+
+                    <ImageView
+                        android:id="@+id/hm_minimize"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:padding="10dp"
+                        android:src="@drawable/hunys_ic_chevron_down"
+                        android:contentDescription="@string/hm_back" />
+
+                    <TextView
+                        android:id="@+id/hm_controls_title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textColor="@android:color/white"
+                        android:textSize="15sp"
+                        android:fontFamily="@font/inter_medium"
+                        android:visibility="invisible" />
+
+                    <ImageView
+                        android:id="@+id/hm_cc"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:padding="10dp"
+                        android:src="@drawable/hunys_ic_cc"
+                        android:contentDescription="CC" />
+
+                    <ImageView
+                        android:id="@+id/hm_settings"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:padding="10dp"
+                        android:src="@drawable/hunys_ic_settings"
+                        android:contentDescription="@string/hm_more" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:orientation="horizontal"
+                    android:gravity="center">
+
+                    <TextView
+                        android:id="@+id/hm_hint_left"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="« 10s"
+                        android:textColor="#B3FFFFFF"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/inter_medium" />
+
+                    <ImageView
+                        android:id="@+id/hm_prev"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:padding="11dp"
+                        android:src="@drawable/hunys_ic_prev_filled"
+                        android:contentDescription="Previous" />
+
+                    <FrameLayout
+                        android:id="@+id/hm_play_pause_frame"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:layout_marginStart="22dp"
+                        android:layout_marginEnd="22dp">
+
+                        <ImageView
+                            android:id="@+id/hm_play_pause"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:padding="17dp"
+                            android:src="@drawable/hunys_ic_pause_filled"
+                            android:contentDescription="Play" />
+
+                        <ProgressBar
+                            android:id="@+id/hm_buffering"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:indeterminateTint="@android:color/white"
+                            android:visibility="gone" />
+                    </FrameLayout>
+
+                    <ImageView
+                        android:id="@+id/hm_next"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:padding="11dp"
+                        android:src="@drawable/hunys_ic_next_filled"
+                        android:contentDescription="Next" />
+
+                    <TextView
+                        android:id="@+id/hm_hint_right"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="10s »"
+                        android:textColor="#B3FFFFFF"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/inter_medium" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/hm_controls_bottom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="4dp">
+
+                        <TextView
+                            android:id="@+id/hm_time"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textColor="@android:color/white"
+                            android:textSize="12.5sp"
+                            android:fontFamily="@font/inter_medium" />
+
+                        <ImageView
+                            android:id="@+id/hm_fullscreen"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:padding="11dp"
+                            android:src="@drawable/hunys_ic_maximize"
+                            android:contentDescription="@string/hm_fullscreen" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/hm_seek"
+                        android:layout_width="match_parent"
+                        android:layout_height="22dp"
+                        android:layout_marginBottom="-6dp"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="0dp"
+                        android:progressTint="@color/hm_accent"
+                        android:thumbTint="@color/hm_accent"
+                        android:progressBackgroundTint="#80FFFFFF"
+                        android:secondaryProgressTint="#B3FFFFFF"
+                        android:max="1000" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Bara subțire de progres când comenzile sunt ascunse / thin progress line when the controls are hidden -->
+            <ProgressBar
+                android:id="@+id/hm_mini_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:layout_gravity="bottom"
+                android:max="1000"
+                android:progressTint="@color/hm_accent"
+                android:progressBackgroundTint="#40FFFFFF" />
+
+            <ProgressBar
+                android:id="@+id/hm_loading"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:indeterminateTint="@android:color/white"
+                android:visibility="gone" />
+        </com.liskovsoft.smartyoutubetv2.mobile.widget.RatioFrameLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/hm_info_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/hm_side_list"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.55"
+        android:clipToPadding="false"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:visibility="gone" />
+</LinearLayout>

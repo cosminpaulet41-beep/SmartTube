@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="RatioFrameLayout">
+        <!-- înălțime / lățime (ex. 0.5625 pentru 16:9) / height / width (e.g. 0.5625 for 16:9) -->
+        <attr name="hmRatio" format="float" />
+    </declare-styleable>
+</resources>

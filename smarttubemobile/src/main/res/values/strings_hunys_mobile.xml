@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SmartTube Hunys Mobile — mod de / by Hunys with Claude AI (MIT) -->
+<resources>
+    <string name="hunys_mobile_app_name" translatable="false">HunysTube</string>
+    <string name="hm_brand" translatable="false">HunysTube</string>
+    <string name="hm_tab_home">Home</string>
+    <string name="hm_tab_shorts">Shorts</string>
+    <string name="hm_tab_subscriptions">Subscriptions</string>
+    <string name="hm_tab_you">You</string>
+    <string name="hm_chip_all">All</string>
+    <string name="hm_search_hint">Search YouTube</string>
+    <string name="hm_search">Search</string>
+    <string name="hm_account">Account</string>
+    <string name="hm_back">Back</string>
+    <string name="hm_subscribe">Subscribe</string>
+    <string name="hm_subscribed">Subscribed</string>
+    <string name="hm_share">Share</string>
+    <string name="hm_save">Save</string>
+    <string name="hm_comments">Comments</string>
+    <string name="hm_comments_hint">Tap to read the comments</string>
+    <string name="hm_description">Description</string>
+    <string name="hm_fullscreen">Full screen</string>
+    <string name="hm_loading">Loading…</string>
+    <string name="hm_empty">Nothing here yet</string>
+    <string name="hm_close">Close</string>
+    <string name="hm_more">More</string>
+    <string name="hm_copy_link">Copy link</string>
+    <string name="hm_link_copied">Link copied</string>
+    <string name="hm_share_via">Share via</string>
+    <string name="hm_seek_seconds">%1$d s</string>
+    <string name="hm_chapters">Chapters</string>
+    <string name="hm_up_next">Up next</string>
+    <string name="hm_sign_in_title">Connect your account</string>
+    <string name="hm_sign_in_steps">1. Open %1$s on this phone or any other device\n2. Enter the code below\n3. Choose your Google account and allow access</string>
+    <string name="hm_sign_in_open">Open the page on this phone</string>
+    <string name="hm_sign_in_copy">Copy the code</string>
+    <string name="hm_sign_in_note">No Google Play services needed. The page fills in the code by itself.</string>
+    <string name="hm_code_copied">Code copied</string>
+    <string name="hm_add_device_title">TV code</string>
+    <string name="hm_add_device_steps">Enter this code in the YouTube app on the other device: Settings → Link with TV code.</string>
+    <string name="hm_chat_unavailable">Live chat isn\'t available on the phone yet.</string>
+    <string name="hm_dim_auto">Dim automatically at night</string>
+    <string name="hm_dim_off">Off</string>
+    <string name="hm_credit" translatable="false">Hunys with Claude AI • open source</string>
+    <string name="hm_load_more">Show more</string>
+    <string name="hm_replies">Replies</string>
+</resources>
