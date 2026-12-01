@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+# SmartTube Hunys Mobile — probă automată pe emulator (capturi de ecran + jurnal)
+# Automatic smoke test on an emulator (screenshots + log). Hunys with Claude AI (MIT).
+import os
+import re
+import subprocess
+import sys
+import time
+
+PKG = "org.smarttube.mobile.hunys"
+OUT = sys.argv[2] if len(sys.argv) > 2 else "smoke"
+APK = sys.argv[1]
+os.makedirs(OUT, exist_ok=True)
+step = [0]
+
+
+def adb(*args, check=False, capture=False):
+    cmd = ["adb"] + list(args)
+    print("$", " ".join(cmd), flush=True)
+    if capture:
+        return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120).stdout
+    subprocess.run(cmd, check=check, timeout=180)
+
+
+def shot(name):
+    step[0] += 1
+    path = os.path.join(OUT, "%02d-%s.png" % (step[0], name))
+    data = adb("exec-out", "screencap", "-p", capture=True)
+    with open(path, "wb") as f:
+        f.write(data)
+    print("screenshot", path, len(data), flush=True)
+
+
+def ui_dump():
+    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+    xml = adb("exec-out", "cat", "/sdcard/ui.xml", capture=True).decode("utf-8", "ignore")
+    return xml
+
+
+def find_bounds(xml, rid=None, text=None):
+    for node in re.findall(r"<node [^>]*>", xml):
+        if rid and ('resource-id="%s:id/%s"' % (PKG, rid)) not in node:
+            continue
+        if text and ('text="%s"' % text) not in node:
+            continue
+        m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+        if m:
+            return [int(v) for v in m.groups()]
+    return None
+
+
+def tap_center(b):
+    adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+
+
+def wait(sec):
+    time.sleep(sec)
+
+
+adb("logcat", "-c")
+adb("install", "-r", "-g", APK)
+adb("shell", "am", "start", "-n", PKG + "/com.liskovsoft.smartyoutubetv2.mobile.ui.SplashActivity")
+wait(35)
+shot("home")
+xml = ui_dump()
+open(os.path.join(OUT, "home.xml"), "w").write(xml)
+
+card = find_bounds(xml, rid="hm_thumb")
+if card:
+    tap_center(card)
+else:
+    # Rezervă: un clip prin link / fallback: a video through a link
+    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", "https://www.youtube.com/watch?v=jNQXAC9IVRw", PKG)
+wait(30)
+shot("player")
+xml = ui_dump()
+open(os.path.join(OUT, "player.xml"), "w").write(xml)
+
+video = find_bounds(xml, rid="hm_touch")
+if video:
+    tap_center(video)
+    wait(1.5)
+    shot("controls")
+    # dublă atingere în dreapta / double tap on the right
+    x = video[0] + (video[2] - video[0]) * 3 // 4
+    y = (video[1] + video[3]) // 2
+    adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(0.08)
+    adb("shell", "input", "tap", str(x), str(y))
+    wait(0.6)
+    shot("double-tap")
+    wait(2)
+    # glisare în sus pe clip: tot ecranul / swipe up on the video: full screen
+    cx = (video[0] + video[2]) // 2
+    adb("shell", "input", "swipe", str(cx), str(video[3] - 20), str(cx), str(video[1] + 10), "120")
+    wait(4)
+    shot("fullscreen")
+    adb("shell", "input", "keyevent", "4")
+    wait(4)
+    shot("after-back")
+
+# scroll the info list
+adb("shell", "input", "swipe", "540", "1900", "540", "900", "300")
+wait(3)
+shot("player-scrolled")
+
+adb("shell", "input", "keyevent", "4")
+wait(4)
+shot("home-again")
+
+xml = ui_dump()
+search = find_bounds(xml, rid="hm_search")
+if search:
+    tap_center(search)
+    wait(4)
+    adb("shell", "input", "text", "lofi")
+    wait(3)
+    shot("search-typing")
+    adb("shell", "input", "keyevent", "66")
+    wait(15)
+    shot("search-results")
+    adb("shell", "input", "keyevent", "4")
+    wait(2)
+    adb("shell", "input", "keyevent", "4")
+    wait(3)
+
+xml = ui_dump()
+for label in ("You", "Tu"):
+    tab = find_bounds(xml, text=label)
+    if tab:
+        tap_center(tab)
+        wait(12)
+        shot("tab-you")
+        break
+
+xml = ui_dump()
+for label in ("Shorts",):
+    tab = find_bounds(xml, text=label)
+    if tab:
+        tap_center(tab)
+        wait(15)
+        shot("tab-shorts")
+        break
+
+xml = ui_dump()
+account = find_bounds(xml, rid="hm_account")
+if account:
+    tap_center(account)
+    wait(5)
+    shot("account-menu")
+    adb("shell", "input", "keyevent", "4")
+    wait(2)
+
+moon = find_bounds(xml, rid="hm_moon")
+if moon:
+    tap_center(moon)
+    wait(3)
+    shot("moon")
+    adb("shell", "input", "keyevent", "4")
+
+log = adb("logcat", "-d", "-v", "time", capture=True).decode("utf-8", "ignore")
+open(os.path.join(OUT, "logcat.txt"), "w").write(log)
+crashes = [l for l in log.splitlines() if "FATAL EXCEPTION" in l or "AndroidRuntime" in l]
+open(os.path.join(OUT, "crashes.txt"), "w").write("\n".join(crashes) if crashes else "no crashes")
+print("crash lines:", len(crashes))

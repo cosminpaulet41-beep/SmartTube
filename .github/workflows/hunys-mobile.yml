@@ -65,3 +65,33 @@ jobs:
             --title "SmartTube Hunys Mobile (test ${{ github.run_number }})" \
             --notes "Probă / test. Mod de Hunys with Claude AI, bazat pe SmartTube de yuliskov." \
             --prerelease --target ${{ github.sha }}
+
+      - name: KVM pentru emulator / KVM for the emulator
+        continue-on-error: true
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Probă pe emulator / Emulator smoke test
+        continue-on-error: true
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 hunys/mobile_smoke.py out/SmartTube-Hunys-Mobile.apk smoke
+
+      - name: Capturi / Screenshots
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -la smoke || true
+          cd smoke && tar czf ../smoke.tgz . && cd ..
+          gh release upload hunys-mobile-test smoke.tgz --clobber || true
