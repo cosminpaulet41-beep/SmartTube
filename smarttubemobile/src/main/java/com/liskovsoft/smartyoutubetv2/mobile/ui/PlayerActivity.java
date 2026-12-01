@@ -753,16 +753,30 @@ public class PlayerActivity extends BaseActivity implements PlaybackView, FeedAd
     @SuppressWarnings("deprecation")
     private void applySystemBars(boolean fullscreen) {
         View decor = getWindow().getDecorView();
+        View root = findViewById(R.id.hm_player_root);
 
         if (fullscreen) {
+            // Clipul ocupă și locul barelor sistemului / the video also takes the system bars' space
             decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                     | View.SYSTEM_UI_FLAG_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                     | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            root.setBackgroundColor(Color.BLACK);
         } else {
             decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            root.setBackgroundColor(MobileUi.color(this, R.color.hm_background));
+        }
+
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = fullscreen
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+            getWindow().setAttributes(lp);
         }
     }
 

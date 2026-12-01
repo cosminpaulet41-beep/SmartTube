@@ -41,7 +41,7 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew assembleSthunysRelease --stacktrace 2>&1 | tee build.log
+          ./gradlew assembleSthunysRelease :smarttubemobile:assembleRelease --stacktrace 2>&1 | tee build.log
 
       - name: Raport erori / Error report
         if: failure()
@@ -61,6 +61,8 @@ jobs:
           mkdir -p out
           cp smarttubetv/build/outputs/apk/sthunys/release/*_armeabi-v7a.apk out/SmartTube-Hunys-armeabi-v7a.apk
           cp smarttubetv/build/outputs/apk/sthunys/release/*_arm64-v8a.apk out/SmartTube-Hunys-arm64-v8a.apk
+          # Aplicația de telefon și tabletă / the phone and tablet app
+          cp smarttubemobile/build/outputs/apk/release/*.apk out/SmartTube-Hunys-Mobile.apk
           ls -la out
 
       - name: Încarcă artefact / Upload artifact
@@ -76,5 +78,5 @@ jobs:
           gh release delete hunys-latest -y --cleanup-tag || true
           gh release create hunys-latest out/*.apk \
             --title "SmartTube Hunys (build ${{ github.run_number }})" \
-            --notes "Mod de Hunys with Claude AI, bazat pe SmartTube de yuliskov. Pentru proiector (32 biți): SmartTube-Hunys-armeabi-v7a.apk" \
+            --notes "Mod de Hunys with Claude AI, bazat pe SmartTube de yuliskov. Pentru proiector (32 biți): SmartTube-Hunys-armeabi-v7a.apk. Pentru telefon și tabletă / for phone and tablet: SmartTube-Hunys-Mobile.apk" \
             --prerelease
