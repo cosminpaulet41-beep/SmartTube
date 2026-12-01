@@ -49,6 +49,17 @@ def find_bounds(xml, rid=None, text=None):
     return None
 
 
+def tap_tab(xml, index):
+    nav = find_bounds(xml, rid="hm_bottom_nav")
+    if not nav:
+        return False
+    width = nav[2] - nav[0]
+    x = nav[0] + width * (2 * index + 1) // 8
+    y = nav[1] + 70
+    adb("shell", "input", "tap", str(x), str(y))
+    return True
+
+
 def tap_center(b):
     adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
 
@@ -84,10 +95,8 @@ if video:
     # dublă atingere în dreapta / double tap on the right
     x = video[0] + (video[2] - video[0]) * 3 // 4
     y = (video[1] + video[3]) // 2
-    adb("shell", "input", "tap", str(x), str(y))
-    time.sleep(0.08)
-    adb("shell", "input", "tap", str(x), str(y))
-    wait(0.6)
+    adb("shell", "input tap %d %d & sleep 0.12; input tap %d %d" % (x, y, x, y))
+    wait(0.3)
     shot("double-tap")
     wait(4)
     # glisare în sus pe clip: tot ecranul / swipe up on the video: full screen
@@ -128,13 +137,9 @@ if search:
     wait(3)
 
 xml = ui_dump()
-for label in ("You", "Tu"):
-    tab = find_bounds(xml, text=label)
-    if tab:
-        tap_center(tab)
-        wait(12)
-        shot("tab-you")
-        break
+if tap_tab(xml, 3):
+    wait(12)
+    shot("tab-you")
 
 xml = ui_dump()
 open(os.path.join(OUT, "you.xml"), "w").write(xml)
@@ -156,13 +161,18 @@ for label in ("Settings", "Setări"):
         break
 
 xml = ui_dump()
-for label in ("Shorts",):
-    tab = find_bounds(xml, text=label)
-    if tab:
-        tap_center(tab)
-        wait(15)
-        shot("tab-shorts")
-        break
+if tap_tab(xml, 1):
+    wait(15)
+    shot("tab-shorts")
+
+xml = ui_dump()
+if tap_tab(xml, 2):
+    wait(8)
+    shot("tab-subscriptions")
+
+xml = ui_dump()
+if tap_tab(xml, 0):
+    wait(8)
 
 xml = ui_dump()
 account = find_bounds(xml, rid="hm_account")
@@ -170,8 +180,17 @@ if account:
     tap_center(account)
     wait(5)
     shot("account-menu")
-    adb("shell", "input", "keyevent", "4")
-    wait(2)
+    xml2 = ui_dump()
+    sign = find_bounds(xml2, text="Sign in")
+    if sign:
+        tap_center(sign)
+        wait(10)
+        shot("sign-in")
+        adb("shell", "input", "keyevent", "4")
+        wait(3)
+    else:
+        adb("shell", "input", "keyevent", "4")
+        wait(2)
 
 xml = ui_dump()
 moon = find_bounds(xml, rid="hm_moon")
