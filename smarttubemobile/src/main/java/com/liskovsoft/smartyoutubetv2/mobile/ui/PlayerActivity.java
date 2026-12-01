@@ -534,6 +534,10 @@ public class PlayerActivity extends BaseActivity implements PlaybackView, FeedAd
     private void startSeekStreak(int side) {
         mSeekStreakSide = side;
         mSeekStreakTotalMs = 0;
+        // Comenzile se ascund ca să se vadă cât ai sărit / the controls hide so you can see how far you jumped
+        if (isControlsShown()) {
+            showControls(false);
+        }
         continueSeekStreak();
     }
 
