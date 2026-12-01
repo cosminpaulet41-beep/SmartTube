@@ -29,6 +29,10 @@ android {
 
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a'
+            // Doar pentru proba pe emulator / only for the emulator test
+            if (project.hasProperty('hunysSmoke')) {
+                abiFilters 'x86_64'
+            }
         }
 
         // Bibliotecile au doar stbeta/ststable/stfdroid / the libraries only have stbeta/ststable/stfdroid

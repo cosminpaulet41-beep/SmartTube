@@ -66,6 +66,12 @@ jobs:
             --notes "Probă / test. Mod de Hunys with Claude AI, bazat pe SmartTube de yuliskov." \
             --prerelease --target ${{ github.sha }}
 
+      - name: APK pentru emulator / Emulator APK
+        continue-on-error: true
+        run: |
+          ./gradlew :smarttubemobile:assembleRelease -PhunysSmoke 2>&1 | tail -5
+          cp smarttubemobile/build/outputs/apk/release/*.apk out/smoke.apk
+
       - name: KVM pentru emulator / KVM for the emulator
         continue-on-error: true
         run: |
@@ -84,7 +90,7 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 hunys/mobile_smoke.py out/SmartTube-Hunys-Mobile.apk smoke
+          script: python3 hunys/mobile_smoke.py out/smoke.apk smoke
 
       - name: Capturi / Screenshots
         if: always()

@@ -242,7 +242,7 @@ public class PlayerActivity extends BaseActivity implements PlaybackView, FeedAd
         });
 
         // Informațiile de sub clip și sugestiile / info below the video and suggestions
-        mInfoView = LayoutInflater.from(this).inflate(R.layout.hm_player_info, mInfoList, false);
+        mInfoView = LayoutInflater.from(this).inflate(R.layout.hm_player_info, new android.widget.FrameLayout(this), false);
         mActions = mInfoView.findViewById(R.id.hm_actions);
         setupInfoView();
 
