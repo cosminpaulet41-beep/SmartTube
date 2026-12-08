@@ -87,8 +87,8 @@ final class ShortsUi implements ShortsQueue.Listener {
     private boolean mVideoReady;
     private boolean mSeeking;
     private long mDurationMs;
-    private final Runnable mHideHeart = () -> mHeart.setVisibility(View.GONE);
-    private final Runnable mHideTip = () -> mTip.setVisibility(View.GONE);
+    private final Runnable mHideHeart = () -> this.mHeart.setVisibility(View.GONE);
+    private final Runnable mHideTip = () -> this.mTip.setVisibility(View.GONE);
 
     ShortsUi(View layer, Host host) {
         mLayer = layer;
