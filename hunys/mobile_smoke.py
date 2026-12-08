@@ -176,7 +176,7 @@ for label in ("Settings", "Setări"):
         shot("settings")
         xml2 = ui_dump()
         open(os.path.join(OUT, "settings.xml"), "w").write(xml2)
-        hunys = find_contains(xml2, "Hunys")
+        hunys = find_bounds(xml2, text="Hunys settings") or find_bounds(xml2, text="Setări Hunys")
         if hunys:
             tap_center(hunys)
             wait(4)

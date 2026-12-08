@@ -262,6 +262,9 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
         }
 
         Video video = player.getVideo();
+        if (video == null) {
+            video = com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter.instance(this).getVideo();
+        }
         ((TextView) findViewById(R.id.hm_mini_title)).setText(video != null ? video.getTitle() : null);
         ((TextView) findViewById(R.id.hm_mini_author)).setText(video != null ? video.getAuthor() : null);
 
