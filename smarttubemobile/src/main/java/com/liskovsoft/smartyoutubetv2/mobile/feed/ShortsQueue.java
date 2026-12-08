@@ -29,11 +29,21 @@ public final class ShortsQueue {
     private static MoreLoader sLoader;
     private static Listener sListener;
     private static Video sRequestedFor;
+    private static boolean sAcceptAll;
 
     private ShortsQueue() {
     }
 
     public static void start(List<Video> videos, Video current, int groupId, MoreLoader loader) {
+        start(videos, current, groupId, loader, false);
+    }
+
+    /**
+     * @param acceptAll din fila Shorts: tot ce se mai încarcă în secțiune intră în listă /
+     *                  from the Shorts tab: everything loaded later in the section joins the list
+     */
+    public static void start(List<Video> videos, Video current, int groupId, MoreLoader loader, boolean acceptAll) {
+        sAcceptAll = acceptAll;
         sVideos.clear();
         sIds.clear();
         sRequestedFor = null;
@@ -61,6 +71,7 @@ public final class ShortsQueue {
         sGroupId = Integer.MIN_VALUE;
         sLoader = null;
         sRequestedFor = null;
+        sAcceptAll = false;
     }
 
     public static boolean isEmpty() {
@@ -125,18 +136,18 @@ public final class ShortsQueue {
             return;
         }
 
-        if (group.getId() != sGroupId && !group.isShorts()) {
+        if (!sAcceptAll && group.getId() != sGroupId && !group.isShorts()) {
             return;
         }
 
-        if (group.getAction() == VideoGroup.ACTION_REMOVE || group.getAction() == VideoGroup.ACTION_SYNC) {
+        if (group.getAction() == VideoGroup.ACTION_REMOVE || group.getAction() == VideoGroup.ACTION_REMOVE_AUTHOR) {
             return;
         }
 
         boolean changed = false;
 
         for (Video video : new ArrayList<>(group.getVideos())) {
-            if (video != null && video.isShorts) {
+            if (video != null && (video.isShorts || sAcceptAll)) {
                 changed |= add(video);
             }
         }

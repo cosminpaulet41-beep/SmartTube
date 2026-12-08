@@ -171,6 +171,7 @@ final class ShortsUi implements ShortsQueue.Listener {
      */
     void onVideoChanged(Video video) {
         int index = ShortsQueue.indexOf(video);
+        android.util.Log.d("HunysShorts", "video " + index + " of " + ShortsQueue.size());
 
         if (index < 0) {
             return;
@@ -266,6 +267,7 @@ final class ShortsUi implements ShortsQueue.Listener {
 
     private void onSettled() {
         int position = currentPagerPosition();
+        android.util.Log.d("HunysShorts", "settled at " + position + " current " + mCurrent + " of " + ShortsQueue.size());
 
         if (position < 0) {
             return;

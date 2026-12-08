@@ -461,11 +461,7 @@ public class FeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
         if (mMode == MODE_SHORTS) {
             for (Group group : mGroups) {
-                for (Video item : visibleVideos(group)) {
-                    if (item.isShorts || group.shorts) {
-                        result.add(item);
-                    }
-                }
+                result.addAll(visibleVideos(group)); // în grila de Shorts totul e Short / in the Shorts grid everything is a Short
             }
             return result;
         }

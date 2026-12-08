@@ -206,6 +206,7 @@ if tap_tab(xml, 1):
         adb("shell", "input", "swipe", "540", "1700", "540", "500", "200")
         wait(6)
         shot("shorts-next")
+        open(os.path.join(OUT, "shorts-next.xml"), "w").write(ui_dump())
         more = find_bounds(ui_dump(), rid="hm_short_more")
         if more:
             tap_center(more)

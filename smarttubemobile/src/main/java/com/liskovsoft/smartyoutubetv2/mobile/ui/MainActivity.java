@@ -466,7 +466,7 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
         mShortsAutoOpen = false;
         mShortsOpenedFromTab = true;
         Video first = shorts.get(0);
-        ShortsQueue.start(shorts, first, mAdapter.groupIdOf(first), this::loadMoreShorts);
+        ShortsQueue.start(shorts, first, mAdapter.groupIdOf(first), this::loadMoreShorts, true);
         mPresenter.onVideoItemSelected(first);
         mPresenter.onVideoItemClicked(first);
     }
@@ -656,7 +656,7 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
         if (mPresenter != null) {
             if (video != null && (video.isShorts || mCurrentTab == TAB_SHORTS)) {
                 // Shorts pe tot ecranul, cu rândul din care face parte / full-screen Shorts, with the row it belongs to
-                ShortsQueue.start(mAdapter.shortsAround(video), video, mAdapter.groupIdOf(video), this::loadMoreShorts);
+                ShortsQueue.start(mAdapter.shortsAround(video), video, mAdapter.groupIdOf(video), this::loadMoreShorts, mCurrentTab == TAB_SHORTS);
             } else {
                 ShortsQueue.clear();
             }
