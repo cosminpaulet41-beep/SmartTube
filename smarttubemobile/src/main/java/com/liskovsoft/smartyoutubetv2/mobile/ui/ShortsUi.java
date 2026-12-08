@@ -87,8 +87,8 @@ final class ShortsUi implements ShortsQueue.Listener {
     private boolean mVideoReady;
     private boolean mSeeking;
     private long mDurationMs;
-    private final Runnable mHideHeart = () -> this.mHeart.setVisibility(View.GONE);
-    private final Runnable mHideTip = () -> this.mTip.setVisibility(View.GONE);
+    private final Runnable mHideHeart;
+    private final Runnable mHideTip;
 
     ShortsUi(View layer, Host host) {
         mLayer = layer;
@@ -99,6 +99,8 @@ final class ShortsUi implements ShortsQueue.Listener {
         mLoading = layer.findViewById(R.id.hm_shorts_loading);
         mTip = layer.findViewById(R.id.hm_shorts_tip);
         mSeek = layer.findViewById(R.id.hm_shorts_seek);
+        mHideHeart = () -> mHeart.setVisibility(View.GONE);
+        mHideTip = () -> mTip.setVisibility(View.GONE);
 
         mPaused.setBackground(MobileUi.oval(0x66000000));
         MobileUi.tint(mPaused, Color.WHITE);
