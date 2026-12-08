@@ -18,15 +18,28 @@ public class RatioFrameLayout extends FrameLayout {
     private float mRatio = 9f / 16f;
     private boolean mEnabled = true;
     private SwipeListener mSwipeListener;
+    private DragListener mDragListener;
     private float mDownX;
     private float mDownY;
     private boolean mSwiping;
+    private boolean mDragging;
 
     /**
      * Glisare în sus sau în jos oriunde pe cadru (și peste butoane) / swipe up or down anywhere on the frame (also over buttons)
      */
     public interface SwipeListener {
         void onVerticalSwipe(boolean up, float startYFraction);
+    }
+
+    /**
+     * Glisare urmărită pas cu pas (ex. volumul în dreapta) / a drag followed step by step (e.g. the volume on the right)
+     */
+    public interface DragListener {
+        boolean onDragStart(float xFraction, float yFraction);
+
+        void onDragMove(float dyPx);
+
+        void onDragEnd();
     }
 
     public RatioFrameLayout(Context context) {
@@ -57,6 +70,10 @@ public class RatioFrameLayout extends FrameLayout {
         mSwipeListener = listener;
     }
 
+    public void setDragListener(DragListener listener) {
+        mDragListener = listener;
+    }
+
     @Override
     public boolean onInterceptTouchEvent(MotionEvent event) {
         if (mSwipeListener == null) {
@@ -75,6 +92,8 @@ public class RatioFrameLayout extends FrameLayout {
                 int slop = ViewConfiguration.get(getContext()).getScaledTouchSlop() * 2;
                 if (!mSwiping && Math.abs(dy) > slop && Math.abs(dy) > Math.abs(dx) * 1.5f) {
                     mSwiping = true;
+                    mDragging = mDragListener != null && getWidth() > 0 && getHeight() > 0
+                            && mDragListener.onDragStart(mDownX / getWidth(), mDownY / getHeight());
                     return true;
                 }
                 break;
@@ -90,6 +109,17 @@ public class RatioFrameLayout extends FrameLayout {
         }
 
         int action = event.getActionMasked();
+
+        if (mDragging) {
+            if (action == MotionEvent.ACTION_MOVE) {
+                mDragListener.onDragMove(event.getY() - mDownY);
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                mDragging = false;
+                mSwiping = false;
+                mDragListener.onDragEnd();
+            }
+            return true;
+        }
 
         if (action == MotionEvent.ACTION_UP) {
             mSwiping = false;

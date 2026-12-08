@@ -132,6 +132,80 @@
                 android:visibility="gone" />
         </FrameLayout>
 
+        <!-- Mini-playerul: clipul continuă jos, peste Acasă / the mini player: the video goes on at the bottom, over Home -->
+        <LinearLayout
+            android:id="@+id/hm_mini_bar"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@color/hm_surface_high"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="114dp"
+                android:layout_height="64dp"
+                android:background="@android:color/black">
+
+                <com.google.android.exoplayer2.ui.PlayerView
+                    android:id="@+id/hm_mini_video"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <ImageView
+                    android:id="@+id/hm_mini_thumb"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/hm_mini_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textColor="@color/hm_text"
+                    android:textSize="14sp"
+                    android:fontFamily="@font/inter_medium" />
+
+                <TextView
+                    android:id="@+id/hm_mini_author"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textColor="@color/hm_text_secondary"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/hm_mini_play"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="13dp"
+                android:src="@drawable/hunys_ic_pause_filled"
+                android:contentDescription="@string/hm_play" />
+
+            <ImageView
+                android:id="@+id/hm_mini_close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:padding="13dp"
+                android:src="@drawable/hunys_ic_close"
+                android:contentDescription="@string/hm_close" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/hm_bottom_nav"
             android:layout_width="match_parent"

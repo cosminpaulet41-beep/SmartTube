@@ -606,6 +606,11 @@ public class VideoLoaderController extends BasePlayerController {
         } else if (video != null && video.belongsToShortsGroup() && getPlayerTweaksData().isLoopShortsEnabled()) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;
         }
+
+        // Hunys mod: în Shorts pe tot ecranul (telefon) clipul se reia / in full-screen Shorts (phone) the clip starts over
+        if (video != null && com.liskovsoft.smartyoutubetv2.common.hunys.HunysData.sMobileShortsLoop) {
+            playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;
+        }
         return playbackMode;
     }
 

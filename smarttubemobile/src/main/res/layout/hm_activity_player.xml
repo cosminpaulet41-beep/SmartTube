@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Playerul: clipul sus, informațiile și sugestiile dedesubt (pe tabletă, sugestiile în dreapta) -->
 <!-- The player: the video on top, info and suggestions below (on tablets, suggestions on the right) -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+<LinearLayout
     android:id="@+id/hm_player_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -247,6 +252,57 @@
                 android:progressTint="@color/hm_accent"
                 android:progressBackgroundTint="#40FFFFFF" />
 
+            <!-- Sugestiile pe tot ecranul (glisare în sus) / suggestions in full screen (swipe up) -->
+            <FrameLayout
+                android:id="@+id/hm_fs_suggestions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:background="@drawable/hm_shade_bottom"
+                android:paddingTop="40dp"
+                android:visibility="gone">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/hm_fs_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:overScrollMode="never" />
+            </FrameLayout>
+
+            <!-- Volumul (glisare în dreapta) / the volume (swipe on the right) -->
+            <TextView
+                android:id="@+id/hm_volume"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:textColor="@android:color/white"
+                android:textSize="17sp"
+                android:fontFamily="@font/inter_semibold"
+                android:visibility="gone" />
+
+            <!-- Sfat pentru gesturi / gesture tip -->
+            <TextView
+                android:id="@+id/hm_tip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="18dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:gravity="center"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:textColor="@android:color/white"
+                android:textSize="13.5sp"
+                android:fontFamily="@font/inter_medium"
+                android:visibility="gone" />
+
             <ProgressBar
                 android:id="@+id/hm_loading"
                 android:layout_width="48dp"
@@ -275,3 +331,102 @@
         android:paddingEnd="8dp"
         android:visibility="gone" />
 </LinearLayout>
+
+<!-- Shorts pe tot ecranul: glisezi sus/jos / full-screen Shorts: swipe up/down -->
+<FrameLayout
+    android:id="@+id/hm_shorts_layer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/hm_shorts_pager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:overScrollMode="never" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_gravity="top"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/hm_shade_top"
+        android:paddingStart="4dp">
+
+        <ImageView
+            android:id="@+id/hm_shorts_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/hunys_ic_arrow_left"
+            android:contentDescription="@string/hm_back" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="@string/hm_tab_shorts"
+            android:textColor="@android:color/white"
+            android:textSize="19sp"
+            android:fontFamily="@font/inter_bold" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/hm_shorts_paused"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:layout_gravity="center"
+        android:padding="22dp"
+        android:src="@drawable/hunys_ic_play_filled"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/hm_shorts_heart"
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:layout_gravity="center"
+        android:src="@drawable/hunys_ic_like_filled"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/hm_shorts_loading"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="@android:color/white"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/hm_shorts_tip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:gravity="center"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:textColor="@android:color/white"
+        android:textSize="14sp"
+        android:fontFamily="@font/inter_medium"
+        android:visibility="gone" />
+
+    <SeekBar
+        android:id="@+id/hm_shorts_seek"
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="-8dp"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
+        android:max="1000"
+        android:progressTint="@android:color/white"
+        android:progressBackgroundTint="#55FFFFFF"
+        android:thumbTint="@android:color/white" />
+</FrameLayout>
+</FrameLayout>

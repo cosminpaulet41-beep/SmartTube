@@ -94,6 +94,7 @@ public abstract class ListActivity extends BaseActivity implements FeedAdapter.C
     protected void updateList(VideoGroup group) {
         mAdapter.update(group);
         updateProgress();
+        com.liskovsoft.smartyoutubetv2.mobile.feed.ShortsQueue.offer(group);
 
         // Titlul din primul clip, dacă nu îl știm / the title from the first video if we don't know it
         if (!hasScreenTitle() && group != null && group.getVideos() != null && !group.getVideos().isEmpty()) {

@@ -453,6 +453,59 @@ public class FeedAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return result;
     }
 
+    /**
+     * Shorts-urile din același rând (sau toate, în grila de Shorts) / the Shorts from the same row (or all, in the Shorts grid)
+     */
+    public List<Video> shortsAround(Video video) {
+        List<Video> result = new ArrayList<>();
+
+        if (mMode == MODE_SHORTS) {
+            for (Group group : mGroups) {
+                for (Video item : visibleVideos(group)) {
+                    if (item.isShorts || group.shorts) {
+                        result.add(item);
+                    }
+                }
+            }
+            return result;
+        }
+
+        Group group = groupOf(video);
+
+        if (group != null) {
+            for (Video item : visibleVideos(group)) {
+                if (item.isShorts) {
+                    result.add(item);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    public int groupIdOf(Video video) {
+        Group group = groupOf(video);
+        return group != null ? group.id : Integer.MIN_VALUE;
+    }
+
+    private Group groupOf(Video video) {
+        for (Group group : mGroups) {
+            for (Video item : group.videos) {
+                if (item == video) {
+                    return group;
+                }
+            }
+        }
+
+        for (Group group : mGroups) {
+            if (group.videos.contains(video)) {
+                return group;
+            }
+        }
+
+        return null;
+    }
+
     public int findPosition(Video video) {
         for (int i = 0; i < mItems.size(); i++) {
             Item item = mItems.get(i);

@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Redare în fundal cu notificare / background playback with a notification -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <uses-sdk tools:overrideLibrary="androidx.leanback, androidx.tvprovider, androidx.recommendation" />
 
@@ -98,9 +101,13 @@
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" />
 
+        <!-- Playerul are fereastra lui: mini-playerul și fereastra plutitoare lasă Acasă dedesubt -->
+        <!-- The player has its own window stack: the mini player and the floating window leave Home underneath -->
         <activity
             android:name=".ui.PlayerActivity"
             android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.player"
+            android:autoRemoveFromRecents="true"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
@@ -120,6 +127,10 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" />
 
         <activity
+            android:name=".ui.HunysSettingsActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" />
+
+        <activity
             android:name=".ui.SignInActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode" />
 
@@ -131,12 +142,18 @@
         <!-- The name starts with AppDialogActivity: the Hunys dimming treats it as a dialog -->
         <activity
             android:name=".ui.AppDialogActivity"
+            android:taskAffinity="${applicationId}.dialog"
             android:noHistory="true"
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/HunysMobile.Theme.Sheet" />
+        <!-- Notificarea cu butoane pentru redarea în fundal / the notification with buttons for background playback -->
+        <service
+            android:name=".ui.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 
 </manifest>

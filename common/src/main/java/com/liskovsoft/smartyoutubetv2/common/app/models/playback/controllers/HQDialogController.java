@@ -146,6 +146,13 @@ public class HQDialogController extends BasePlayerController {
         return height + "p" + (current.getFrameRate() > 30 ? Math.round(current.getFrameRate()) : "");
     }
 
+    /**
+     * Hunys mod: lista de calitate direct (meniul ⋮ din Shorts pe telefon) / the quality list directly (⋮ menu in phone Shorts)
+     */
+    public void hunysShowQuality() {
+        showHunysQuality();
+    }
+
     private void showHunysQuality() {
         if (getPlayer() == null) {
             return;

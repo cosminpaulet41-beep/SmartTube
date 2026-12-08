@@ -154,8 +154,36 @@ public abstract class BaseActivity extends AppCompatActivity {
     public void finish() {
         if (!mRedirected && isRealScreen()) {
             ViewManager.instance(this).removeTop(this);
+            returnToPlayerIfNeeded();
         }
         super.finish();
+    }
+
+    /**
+     * Playerul are fereastra lui (pentru mini-player și fereastra plutitoare): când închizi un canal
+     * deschis din player, revii la player.<br/>
+     * The player has its own window stack (for the mini player and the floating window): when you close a channel
+     * opened from the player, you go back to the player.
+     */
+    private void returnToPlayerIfNeeded() {
+        if (this instanceof MainActivity || this instanceof PlayerActivity || this instanceof AppDialogActivity) {
+            return;
+        }
+
+        PlayerActivity player = PlayerActivity.getActive();
+
+        if (player == null || player.isMinimized() || player.isInPictureInPictureModeCompat()
+                || ViewManager.instance(this).getTopView() != com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView.class) {
+            return;
+        }
+
+        try {
+            Intent intent = new Intent(this, PlayerActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (RuntimeException e) {
+            // NOP
+        }
     }
 
     /**

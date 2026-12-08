@@ -375,6 +375,48 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         return com.liskovsoft.smartyoutubetv2.common.hunys.HunysData.isHunysBuild(getContext()) && mVideo.belongsToSuggestions();
     }
 
+    /**
+     * Hunys mod: „Nu sunt interesat” / „Nu recomanda canalul” direct din meniul ⋮ al Shorts-urilor de pe telefon.<br/>
+     * Hunys mod: "Not interested" / "Don't recommend channel" straight from the ⋮ menu of the phone Shorts.
+     */
+    public void hunysNotInterested(Video video, boolean channel, VideoMenuCallback callback) {
+        if (video == null || video.mediaItem == null
+                || ((channel ? video.mediaItem.getFeedbackToken2() : video.mediaItem.getFeedbackToken()) == null && video.mediaItem.getFeedbackEndpoint() == null)) {
+            MessageHelpers.showMessage(getContext(), R.string.you_wont_see_this_video);
+            if (callback != null) {
+                callback.onItemAction(video, VideoMenuCallback.ACTION_REMOVE);
+            }
+            return;
+        }
+
+        mVideo = video;
+        mCallback = callback;
+        RxHelper.disposeActions(mNotInterestedAction);
+
+        if (video.mediaItem.getFeedbackEndpoint() == null) {
+            if (channel) {
+                markAsNotRecommendChannel(video.mediaItem.getFeedbackToken2());
+            } else {
+                markAsNotInterested(video.mediaItem.getFeedbackToken());
+            }
+            return;
+        }
+
+        mNotInterestedAction = mMediaItemService.getFeedbackTokensObserve(video.mediaItem.getFeedbackEndpoint())
+                .subscribe(
+                        tokens -> {
+                            if (tokens.size() == 2) {
+                                if (channel) {
+                                    markAsNotRecommendChannel(tokens.get(1));
+                                } else {
+                                    markAsNotInterested(tokens.get(0));
+                                }
+                            }
+                        },
+                        error -> Log.e(TAG, "Mark as 'not interested' error: %s", error.getMessage())
+                );
+    }
+
     private void markAsNotInterested(String feedbackToken) {
         mNotInterestedAction = mMediaItemService.getFeedbackReasonsObserve(feedbackToken)
                 .subscribe(

@@ -12,6 +12,11 @@ import java.util.List;
  * SmartTube mod de/by Hunys with Claude AI (MIT).
  */
 public class HunysData {
+    /**
+     * Aplicația de telefon: Shorts-ul de pe tot ecranul se reia la final / phone app: the full-screen Short starts over at the end
+     */
+    public static volatile boolean sMobileShortsLoop;
+
     private static final String PREFS_NAME = "hunys_prefs";
 
     public static final float FONT_SCALE_DEFAULT = 1.12f;

@@ -49,6 +49,16 @@ def find_bounds(xml, rid=None, text=None):
     return None
 
 
+def find_contains(xml, part):
+    for node in re.findall(r"<node [^>]*>", xml):
+        m = re.search(r'text="([^"]*)"', node)
+        if m and part in m.group(1):
+            b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+            if b:
+                return [int(v) for v in b.groups()]
+    return None
+
+
 def tap_tab(xml, index):
     nav = find_bounds(xml, rid="hm_bottom_nav")
     if not nav:
@@ -109,6 +119,21 @@ if video:
     adb("shell", "input", "swipe", "1170", "300", "1170", "800", "150")
     wait(4)
     shot("after-swipe-down")
+    # glisare în jos pe playerul de sus: mini-player peste Acasă / swipe down on the top player: mini player over Home
+    xml = ui_dump()
+    video = find_bounds(xml, rid="hm_touch") or video
+    cx = (video[0] + video[2]) // 2
+    cy = (video[1] + video[3]) // 2
+    adb("shell", "input", "swipe", str(cx), str(cy - 60), str(cx), str(cy + 260), "150")
+    wait(5)
+    shot("mini-player")
+    xml = ui_dump()
+    open(os.path.join(OUT, "mini.xml"), "w").write(xml)
+    mini = find_bounds(xml, rid="hm_mini_bar")
+    if mini:
+        adb("shell", "input", "tap", str(mini[0] + 300), str((mini[1] + mini[3]) // 2))
+        wait(5)
+        shot("restored-player")
 
 # derulăm informațiile / scroll the info list
 adb("shell", "input", "swipe", "540", "1900", "540", "1000", "300")
@@ -151,7 +176,17 @@ for label in ("Settings", "Setări"):
         shot("settings")
         xml2 = ui_dump()
         open(os.path.join(OUT, "settings.xml"), "w").write(xml2)
-        first = find_bounds(xml2, rid="hm_icon")
+        hunys = find_contains(xml2, "Hunys")
+        if hunys:
+            tap_center(hunys)
+            wait(4)
+            shot("hunys-settings")
+            adb("shell", "input", "swipe", "540", "1800", "540", "700", "300")
+            wait(2)
+            shot("hunys-settings-scrolled")
+            adb("shell", "input", "keyevent", "4")
+            wait(3)
+        first = find_bounds(ui_dump(), rid="hm_icon")
         if first:
             tap_center(first)
             wait(4)
@@ -162,8 +197,25 @@ for label in ("Settings", "Setări"):
 
 xml = ui_dump()
 if tap_tab(xml, 1):
+    # Fila Shorts deschide Shorts pe tot ecranul / the Shorts tab opens full-screen Shorts
     wait(15)
     shot("tab-shorts")
+    xml = ui_dump()
+    open(os.path.join(OUT, "shorts.xml"), "w").write(xml)
+    if find_bounds(xml, rid="hm_shorts_pager"):
+        adb("shell", "input", "swipe", "540", "1700", "540", "500", "200")
+        wait(6)
+        shot("shorts-next")
+        more = find_bounds(ui_dump(), rid="hm_short_more")
+        if more:
+            tap_center(more)
+            wait(3)
+            shot("shorts-menu")
+            adb("shell", "input", "keyevent", "4")
+            wait(2)
+        adb("shell", "input", "keyevent", "4")
+        wait(5)
+        shot("after-shorts")
 
 xml = ui_dump()
 if tap_tab(xml, 2):

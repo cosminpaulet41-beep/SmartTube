@@ -235,6 +235,13 @@ public class SearchActivity extends BaseActivity implements SearchView, FeedAdap
 
     @Override
     public void onVideoClicked(Video video) {
+        if (video != null && video.isShorts) {
+            // Shorts pe tot ecranul / full-screen Shorts
+            com.liskovsoft.smartyoutubetv2.mobile.feed.ShortsQueue.start(mAdapter.shortsAround(video), video, mAdapter.groupIdOf(video), mPresenter::onScrollEnd);
+        } else {
+            com.liskovsoft.smartyoutubetv2.mobile.feed.ShortsQueue.clear();
+        }
+
         mPresenter.onVideoItemSelected(video);
         mPresenter.onVideoItemClicked(video);
     }
@@ -255,6 +262,7 @@ public class SearchActivity extends BaseActivity implements SearchView, FeedAdap
     @Override
     public void updateSearch(VideoGroup group) {
         mAdapter.update(group);
+        com.liskovsoft.smartyoutubetv2.mobile.feed.ShortsQueue.offer(group);
     }
 
     @Override

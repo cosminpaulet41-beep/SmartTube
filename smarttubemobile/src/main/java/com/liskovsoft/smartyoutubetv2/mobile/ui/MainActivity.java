@@ -1,6 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.content.Intent;
 import android.content.res.Configuration;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,6 +17,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -20,6 +25,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
@@ -29,7 +35,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSett
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.mobile.R;
+import com.google.android.exoplayer2.Player;
+import com.google.android.exoplayer2.SimpleExoPlayer;
+import com.google.android.exoplayer2.ui.PlayerView;
 import com.liskovsoft.smartyoutubetv2.mobile.feed.FeedAdapter;
+import com.liskovsoft.smartyoutubetv2.mobile.feed.ShortsQueue;
+import com.liskovsoft.smartyoutubetv2.mobile.widget.MobilePrefs;
 import com.liskovsoft.smartyoutubetv2.mobile.widget.DimSheet;
 import com.liskovsoft.smartyoutubetv2.mobile.widget.MobileUi;
 
@@ -70,7 +81,20 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
     private int mCurrentTab = TAB_HOME;
     private int mPendingSectionId = -1;
     private boolean mProgressShowing;
+    private boolean mShortsAutoOpen;
+    private boolean mShortsOpenedFromTab;
+    private int mReturnSectionId = -1;
+    private View mMiniBar;
+    private PlayerView mMiniVideo;
+    private ImageView mMiniPlay;
+    private SimpleExoPlayer mMiniPlayer;
     private final Runnable mFocusSection = this::focusPendingSection;
+    private final Player.EventListener mMiniListener = new Player.EventListener() {
+        @Override
+        public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
+            updateMiniPlayIcon();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -92,6 +116,8 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
         setupTopBar();
         setupList();
         setupTabs();
+        setupMiniBar();
+        askNotificationPermission();
 
         mPresenter = BrowsePresenter.instance(this);
         mPresenter.setView(this);
@@ -158,6 +184,133 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
         updateTabs();
     }
 
+    // ===== Mini-player =====
+
+    private void setupMiniBar() {
+        mMiniBar = findViewById(R.id.hm_mini_bar);
+        mMiniVideo = findViewById(R.id.hm_mini_video);
+        mMiniPlay = findViewById(R.id.hm_mini_play);
+        mMiniVideo.setUseController(false);
+        mMiniVideo.setShutterBackgroundColor(0xFF000000);
+        mMiniVideo.setKeepContentOnPlayerReset(true);
+
+        View close = findViewById(R.id.hm_mini_close);
+        mMiniPlay.setBackground(MobileUi.borderlessRipple());
+        close.setBackground(MobileUi.borderlessRipple());
+
+        mMiniBar.setOnClickListener(v -> restoreMini());
+        mMiniPlay.setOnClickListener(v -> {
+            PlayerActivity player = PlayerActivity.getActive();
+            if (player != null) {
+                player.togglePlayFromMini();
+                updateMiniPlayIcon();
+            }
+        });
+        close.setOnClickListener(v -> {
+            PlayerActivity player = PlayerActivity.getActive();
+            detachMini();
+            mMiniBar.setVisibility(View.GONE);
+            if (player != null) {
+                player.closeFromMini();
+            }
+        });
+
+        // Glisare în sus pe mini-player: înapoi la player / swipe up on the mini player: back to the player
+        android.view.GestureDetector detector = new android.view.GestureDetector(this, new android.view.GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(android.view.MotionEvent e) {
+                return true;
+            }
+
+            @Override
+            public boolean onSingleTapUp(android.view.MotionEvent e) {
+                restoreMini();
+                return true;
+            }
+
+            @Override
+            public boolean onFling(android.view.MotionEvent e1, android.view.MotionEvent e2, float velocityX, float velocityY) {
+                if (velocityY < -600) {
+                    restoreMini();
+                    return true;
+                }
+                return false;
+            }
+        });
+        mMiniVideo.setOnTouchListener((v, event) -> detector.onTouchEvent(event));
+    }
+
+    private void restoreMini() {
+        PlayerActivity player = PlayerActivity.getActive();
+
+        if (player != null) {
+            detachMini();
+            player.restoreFromMini(this);
+        } else {
+            mMiniBar.setVisibility(View.GONE);
+        }
+    }
+
+    private void updateMiniBar() {
+        PlayerActivity player = PlayerActivity.getActive();
+        boolean show = player != null && player.isMinimized() && player.getExoPlayer() != null;
+        mMiniBar.setVisibility(show ? View.VISIBLE : View.GONE);
+
+        if (!show) {
+            detachMini();
+            return;
+        }
+
+        Video video = player.getVideo();
+        ((TextView) findViewById(R.id.hm_mini_title)).setText(video != null ? video.getTitle() : null);
+        ((TextView) findViewById(R.id.hm_mini_author)).setText(video != null ? video.getAuthor() : null);
+
+        // Imaginea clipului vine aici cât stă jos / the video picture comes here while it sits at the bottom
+        SimpleExoPlayer exoPlayer = player.getExoPlayer();
+        if (mMiniPlayer != exoPlayer) {
+            detachMini();
+            mMiniPlayer = exoPlayer;
+            mMiniPlayer.addListener(mMiniListener);
+            mMiniVideo.setPlayer(mMiniPlayer);
+            player.onSurfaceTaken();
+        }
+
+        updateMiniPlayIcon();
+    }
+
+    private void detachMini() {
+        if (mMiniPlayer != null) {
+            mMiniPlayer.removeListener(mMiniListener);
+            mMiniVideo.setPlayer(null);
+            mMiniPlayer = null;
+        }
+    }
+
+    private void updateMiniPlayIcon() {
+        boolean playing = mMiniPlayer != null && mMiniPlayer.getPlayWhenReady();
+        mMiniPlay.setImageResource(playing ? R.drawable.hunys_ic_pause_filled : R.drawable.hunys_ic_play_filled);
+        MobileUi.tint(mMiniPlay, MobileUi.color(this, R.color.hm_text));
+    }
+
+    /**
+     * Android 13+: voie pentru notificarea de redare în fundal / permission for the background playback notification
+     */
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT < 33 || MobilePrefs.isNotifyAsked(this)) {
+            return;
+        }
+
+        MobilePrefs.setNotifyAsked(this);
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            try {
+                requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 33);
+            } catch (RuntimeException e) {
+                // NOP
+            }
+        }
+    }
+
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
@@ -183,6 +336,17 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
         mPresenter.setView(this);
         mPresenter.onViewResumed();
         updateAccountIcon();
+        updateMiniBar();
+
+        // Înapoi din Shorts deschise din filă: revenim unde erai / back from Shorts opened from the tab: return to where you were
+        if (mShortsOpenedFromTab && PlayerActivity.getActive() == null) {
+            mShortsOpenedFromTab = false;
+            ShortsQueue.clear();
+            int sectionId = mReturnSectionId != -1 && findSection(mReturnSectionId) != null ? mReturnSectionId : firstSectionOfTab(TAB_HOME);
+            if (sectionId != -1) {
+                focusSection(sectionId);
+            }
+        }
     }
 
     @Override
@@ -192,6 +356,8 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
         if (mPresenter != null) {
             mPresenter.onViewPaused();
         }
+
+        detachMini();
     }
 
     @Override
@@ -278,7 +444,33 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
         int sectionId = last != null && findSection(last) != null ? last : firstSectionOfTab(tab);
 
         if (sectionId != -1) {
+            if (tab == TAB_SHORTS) {
+                // Fila Shorts deschide direct Shorts pe tot ecranul / the Shorts tab opens full-screen Shorts right away
+                mReturnSectionId = mCurrentSectionId;
+                mShortsAutoOpen = true;
+            }
             focusSection(sectionId);
+        }
+    }
+
+    private void openShortsFromTab() {
+        List<Video> shorts = mAdapter.shortsAround(null);
+
+        if (shorts.isEmpty() || mPresenter == null) {
+            return;
+        }
+
+        mShortsAutoOpen = false;
+        mShortsOpenedFromTab = true;
+        Video first = shorts.get(0);
+        ShortsQueue.start(shorts, first, mAdapter.groupIdOf(first), this::loadMoreShorts);
+        mPresenter.onVideoItemSelected(first);
+        mPresenter.onVideoItemClicked(first);
+    }
+
+    private void loadMoreShorts(Video lastVideo) {
+        if (mPresenter != null) {
+            mPresenter.onScrollEnd(lastVideo);
         }
     }
 
@@ -301,6 +493,10 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
         mCurrentSectionId = sectionId;
         mCurrentTab = tabOf(section);
         mLastSectionPerTab.put(mCurrentTab, sectionId);
+
+        if (mCurrentTab != TAB_SHORTS) {
+            mShortsAutoOpen = false;
+        }
 
         applyMode(section);
         mAdapter.clear();
@@ -455,6 +651,12 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
     @Override
     public void onVideoClicked(Video video) {
         if (mPresenter != null) {
+            if (video != null && (video.isShorts || mCurrentTab == TAB_SHORTS)) {
+                // Shorts pe tot ecranul, cu rândul din care face parte / full-screen Shorts, with the row it belongs to
+                ShortsQueue.start(mAdapter.shortsAround(video), video, mAdapter.groupIdOf(video), this::loadMoreShorts);
+            } else {
+                ShortsQueue.clear();
+            }
             mPresenter.onVideoItemSelected(video);
             mPresenter.onVideoItemClicked(video);
         }
@@ -536,12 +738,26 @@ public class MainActivity extends BaseActivity implements BrowseView, FeedAdapte
     public void updateSection(VideoGroup group) {
         mAdapter.update(group);
         updateProgress();
+        ShortsQueue.offer(group);
+
+        if (mShortsAutoOpen && mCurrentTab == TAB_SHORTS && !mAdapter.isEmpty()) {
+            openShortsFromTab();
+        }
     }
 
     @Override
     public void updateSection(SettingsGroup group) {
-        if (group != null) {
-            mAdapter.setSettings(group.getItems());
+        if (group != null && group.getItems() != null) {
+            List<SettingsItem> items = new ArrayList<>();
+            for (SettingsItem item : group.getItems()) {
+                if (item.imageResId == com.liskovsoft.smartyoutubetv2.common.R.drawable.settings_hunys) {
+                    // Setările Hunys pentru telefon / the Hunys settings for the phone
+                    items.add(new SettingsItem(item.title, () -> startActivity(new Intent(this, HunysSettingsActivity.class)), item.imageResId));
+                } else {
+                    items.add(item);
+                }
+            }
+            mAdapter.setSettings(items);
         }
         updateProgress();
     }
