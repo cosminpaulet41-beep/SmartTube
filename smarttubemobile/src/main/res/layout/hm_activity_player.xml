@@ -347,11 +347,12 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="80dp"
         android:layout_gravity="top"
         android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:gravity="top"
         android:background="@drawable/hm_shade_top"
+        android:paddingTop="4dp"
         android:paddingStart="4dp">
 
         <ImageView
@@ -364,7 +365,8 @@
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
             android:layout_marginStart="4dp"
             android:text="@string/hm_tab_shorts"
             android:textColor="@android:color/white"
